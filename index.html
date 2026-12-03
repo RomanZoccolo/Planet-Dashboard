@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090d0b">
+  <title>Planet · dashboard and globe</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23090d0b' stroke='%23c5b56d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="topbar">
+      <div class="identity">
+        <span class="identity-mark" aria-hidden="true">◎</span>
+        <div>
+          <p class="eyebrow" data-i18n="eyebrow">HISTORICAL DATA · PROTOTYPE</p>
+          <h1 data-i18n="h1">Planet · mini dashboard</h1>
+        </div>
+      </div>
+      <nav id="screenSwitch" class="screen-switch" aria-label="Card sets" data-i18n-aria="screen.aria">
+        <button type="button" class="screen-tab" data-screen="ecology" aria-pressed="true" data-i18n="screen.ecology">Ecology</button>
+        <button type="button" class="screen-tab" data-screen="economy" aria-pressed="false" data-i18n="screen.economy">Economy</button>
+        <button type="button" class="screen-tab" data-screen="globe" aria-pressed="false" data-i18n="screen.globe">Globe</button>
+      </nav>
+      <div class="topbar-right">
+        <div class="selected-time"><span data-i18n="time.label">TIME SLICE</span><strong id="selectedDate">2026</strong></div>
+        <div class="settings-wrap">
+          <button id="settingsButton" class="icon-button" type="button" aria-label="Settings" data-i18n-aria="settings.aria" aria-expanded="false" aria-controls="settingsPanel" title="Settings" data-i18n-title="settings.aria">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="2.2"></circle><path d="M9 1.8v1.6M9 14.6v1.6M16.2 9h-1.6M3.4 9H1.8M14.1 3.9l-1.1 1.1M5 13l-1.1 1.1M14.1 14.1 13 13M5 5 3.9 3.9"></path></svg>
+          </button>
+          <div id="settingsPanel" class="settings-panel" hidden>
+            <label class="settings-item settings-item-col">
+              <span data-i18n="setting.language">Language</span>
+              <select id="langSelect" class="settings-select">
+                <option value="en">English</option>
+                <option value="ru">Русский</option>
+              </select>
+            </label>
+
+            <p class="settings-section" data-i18n="setting.sectionCards">Cards</p>
+            <label class="settings-item"><input id="autoZoomToggle" type="checkbox" checked> <span data-i18n="setting.autoZoom">Auto-zoom to 1850</span></label>
+            <label class="settings-item"><input id="toggleConnections" type="checkbox"> <span data-i18n="setting.connections">Connection lines on info</span></label>
+            <label class="settings-item settings-item-col">
+              <span data-i18n="setting.connColor">Connection color</span>
+              <select id="connColorSelect" class="settings-select">
+                <option value="white" data-i18n="setting.connWhite">White</option>
+                <option value="gold" data-i18n="setting.connGold">Gold</option>
+              </select>
+            </label>
+            <label class="settings-item"><input id="toggleCardCodes" type="checkbox"> <span data-i18n="setting.codes">Show card codes</span></label>
+
+            <p class="settings-section" data-i18n="setting.sectionMix">Mix with globe</p>
+            <button id="toggleMixGlobe" type="button" class="settings-toggle-btn settings-item" aria-pressed="false" data-i18n="setting.mixGlobe">Show globe in Ecology and Economy (mix)</button>
+            <p class="settings-note" data-i18n="setting.mixGlobe.hint">Globe takes ~1/5 of the screen on the right; enlarged it covers cards on the left and goes off-screen right.</p>
+
+            <p class="settings-section" data-i18n="setting.sectionGlobe">Globe</p>
+            <label class="settings-item settings-item-col">
+              <span data-i18n="setting.theme">Globe theme</span>
+              <select id="themeSelect" class="settings-select" aria-label="Visual theme of the planet" data-i18n-aria="setting.theme.aria"></select>
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.globeZoom">Globe zoom</span> <span data-i18n="setting.mode.globe">(globe)</span>: <output id="globeZoomValue">100</output>%</span>
+              <input id="globeZoomRange" type="range" min="100" max="250" step="5" value="100">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.globeZoom">Globe zoom</span> <span data-i18n="setting.mode.mix">(mix)</span>: <output id="mixGlobeZoomValue">100</output>%</span>
+              <input id="mixGlobeZoomRange" type="range" min="100" max="250" step="5" value="100">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.autoRotateSpeed">Rotation speed</span>: <output id="autoRotateValue">0</output></span>
+              <input id="autoRotateRange" type="range" min="0" max="2" step="0.1" value="0">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.captionOffsetGlobe">Caption height (globe)</span>: <output id="captionOffsetGlobeValue">0</output>px</span>
+              <input id="captionOffsetGlobeRange" type="range" min="-240" max="240" step="2" value="0">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.captionOffsetMix">Caption height (mix)</span>: <output id="captionOffsetMixValue">0</output>px</span>
+              <input id="captionOffsetMixRange" type="range" min="-240" max="240" step="2" value="0">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.atmosphere">Atmosphere</span>: <output id="atmosphereValue">65</output>%</span>
+              <input id="atmosphereRange" type="range" min="0" max="100" step="1" value="65">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.density">City density</span>: <output id="densityValue">85</output>%</span>
+              <input id="densityRange" type="range" min="0" max="100" step="1" value="85">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.citySize">City size</span>: <output id="citySizeValue">100</output>%</span>
+              <input id="citySizeRange" type="range" min="40" max="160" step="5" value="100">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.hue">City hue</span>: <output id="hueValue">38</output>°</span>
+              <span class="setting-value-wrap">
+                <span class="hue-swatch" id="hueSwatch" aria-hidden="true"></span>
+                <input id="hueRange" class="hue-range" type="range" min="0" max="360" step="1" value="38">
+              </span>
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.landHue">Land hue</span>: <output id="landHueValue">0</output>°</span>
+              <span class="setting-value-wrap">
+                <span class="hue-swatch" id="landHueSwatch" aria-hidden="true"></span>
+                <input id="landHueRange" class="hue-range" type="range" min="-180" max="180" step="1" value="0">
+              </span>
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.forest">Forest cover</span>: <output id="forestValue">55</output>%</span>
+              <input id="forestRange" type="range" min="0" max="100" step="1" value="55">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.forestHue">Forest hue</span>: <output id="forestHueValue">125</output>°</span>
+              <span class="setting-value-wrap">
+                <span class="hue-swatch" id="forestHueSwatch" aria-hidden="true"></span>
+                <input id="forestHueRange" class="hue-range" type="range" min="85" max="160" step="1" value="125">
+              </span>
+            </label>
+
+            <label class="settings-item"><input id="extinctionsToggle" type="checkbox" checked> <span data-i18n="setting.extinctions">Extinct species</span> <span data-i18n="setting.mode.globe">(globe)</span></label>
+            <label class="settings-item"><input id="extinctionsMixToggle" type="checkbox" checked> <span data-i18n="setting.extinctions">Extinct species</span> <span data-i18n="setting.mode.mix">(mix)</span></label>
+            <label class="settings-item"><input id="civilizationsToggle" type="checkbox" checked> <span data-i18n="setting.civilizations">Civilization milestones</span> <span data-i18n="setting.mode.globe">(globe)</span></label>
+            <label class="settings-item"><input id="civilizationsMixToggle" type="checkbox" checked> <span data-i18n="setting.civilizations">Civilization milestones</span> <span data-i18n="setting.mode.mix">(mix)</span></label>
+            <label class="settings-item"><input id="extinctionCrossToggle" type="checkbox" checked> <span data-i18n="setting.extinctionCross">Cross before species</span></label>
+            <label class="settings-item"><input id="listPushUpToggle" type="checkbox" checked> <span data-i18n="setting.listPushUp">New items push earlier ones up</span></label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.listCeiling">Raise list ceiling</span>: <output id="listCeilingValue">0</output>px</span>
+              <input id="listCeilingRange" type="range" min="0" max="400" step="5" value="0">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.extinctionHold">Label display time</span>: <output id="extinctionHoldValue">6</output> <span data-i18n="unit.seconds.short">s</span></span>
+              <input id="extinctionHoldRange" type="range" min="1" max="10" step="1" value="6">
+            </label>
+
+            <div class="setting setting-events" id="civEventsEditor">
+              <span class="settings-section" data-i18n="setting.civEditor">Civilization events list</span>
+              <p class="events-hint" data-i18n="setting.civEditor.hint">
+                One event per line: <code>year | name</code>.
+                Year is an integer, negative = BCE (astronomical numbering: 1 BCE = 0, 10 000 BCE = −9999).
+                The date in the text is not shown. <code>#</code> is a comment.
+                <b>Fix</b> an event — edit the line; <b>add</b> — new line; <b>remove</b> — delete the line.
+                Sorted by year automatically. Saved in the browser.
+              </p>
+              <textarea id="civEventsText" class="events-textarea" rows="8" spellcheck="false" aria-label="Civilization events, one per line: year | name" data-i18n-aria="setting.civEditor.aria"></textarea>
+              <div class="events-actions">
+                <button id="civEventsApply" class="settings-save" type="button" data-i18n="setting.civEditor.apply">Apply list</button>
+                <button id="civEventsReset" class="settings-reset" type="button" data-i18n="setting.civEditor.reset">Reset to default</button>
+              </div>
+              <p id="civEventsStatus" class="events-status" role="status"></p>
+            </div>
+
+            <p class="settings-note" data-i18n="setting.note">Forest: approximation from HYDE 3.2 anthromes (forest/woodland classes), 10 000 BCE — 2015, extrapolated to 2026. City dots grow and darken with population. Settings are saved in the browser.</p>
+            <div class="events-actions">
+              <button id="settingsSave" class="settings-save" type="button" data-i18n="setting.save">Save settings</button>
+              <button id="settingsReset" class="settings-reset" type="button" data-i18n="setting.reset">Reset</button>
+            </div>
+            <div class="events-actions">
+              <button id="adminButton" class="settings-save" type="button" data-i18n="admin.open">Admin: card &amp; info texts</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="stage" id="stage" data-mode="ecology" data-mix="off">
+      <section id="cardGrid" class="card-grid" data-screen="ecology" aria-label="Planet indicators" data-i18n-aria="cards.aria"></section>
+
+      <section class="globe-stage" id="globeStage" aria-label="Globe" data-i18n-aria="globe.aria">
+        <aside class="extinctions-panel" id="extinctionsPanel" aria-label="Extinct species and meteorite events" data-i18n-aria="globe.extinctions.aria" hidden></aside>
+        <div class="globe-column">
+          <div class="globe-wrap" id="globeWrap">
+            <canvas id="globe" role="img" aria-label="Earth globe with coastlines, ice sheet and sea level of the selected year" data-i18n-aria="globe.canvas.aria"></canvas>
+            <canvas id="atmosphere" aria-hidden="true"></canvas>
+            <canvas id="cityDots" aria-hidden="true"></canvas>
+            <canvas id="meteorCanvas" aria-hidden="true"></canvas>
+            <aside class="globe-popover" id="globePopover" hidden>
+              <button class="popover-close" id="popoverClose" type="button" aria-label="Close" data-i18n-aria="globe.popover.close">×</button>
+              <strong id="popoverTitle"></strong>
+              <p id="popoverText"></p>
+              <small id="popoverMeta"></small>
+            </aside>
+          </div>
+          <div class="globe-caption globe-caption-row">
+            <span id="globeMoment">Slice: 2026</span>
+            <span id="globeCities">…</span>
+            <button id="infoButton" class="info-button globe-info-btn" type="button" aria-expanded="false" aria-controls="infoPanel" aria-label="Data sources" data-i18n-aria="globe.info.sources.aria" data-i18n-title="globe.info.sources.aria">i</button>
+          </div>
+          <div id="globeLegend" class="globe-legend" hidden>
+            <p><span class="legend-dot"></span><span data-i18n="globe.legend.cities">City dots: size and brightness reflect population</span></p>
+            <p><span class="legend-ice"></span><span data-i18n="globe.legend.ice">Light areas: ice sheets / glaciers</span></p>
+            <p><span data-i18n="globe.legend.sea">Coastline shifts with reconstructed sea level</span></p>
+          </div>
+        </div>
+        <aside class="civilizations-panel" id="civilizationsPanel" aria-label="Key civilization events" data-i18n-aria="globe.civilizations.aria" hidden></aside>
+      </section>
+    </div>
+
+    <section class="timeline" aria-label="Global timeline" data-i18n-aria="timeline.aria">
+      <div class="timeline-head">
+        <span data-i18n="timeline.label">GLOBAL TIMELINE</span>
+        <strong id="timelineRangeLabel">10,000 BCE — 2026</strong>
+        <span id="timelineHint" data-i18n="timeline.hint.linear">All charts use a linear scale</span>
+      </div>
+      <div class="range-wrap">
+        <span class="range-end" id="timelineStartLabel">10k BCE</span>
+        <div class="range-inner">
+          <div class="range-line"></div>
+          <div class="range-progress" id="rangeProgress"></div>
+          <div class="timeline-ticks" id="timelineTicks" aria-hidden="true"></div>
+          <input id="timeSlider" type="range" min="0" max="1000" step="1" value="1000"
+            aria-label="Select year from 10,000 BCE to 2026">
+        </div>
+        <span class="range-end" id="timelineEndLabel">2026</span>
+        <button id="playButton" class="icon-button" type="button" aria-label="Play timeline" title="Play timeline" data-i18n-aria="timeline.play" data-i18n-title="timeline.play">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path id="playIcon" d="M5 3.5 14 9l-9 5.5z"></path></svg>
+        </button>
+        <button id="zoomButton" class="icon-button zoom-button" type="button" aria-label="Zoom to 1850–2026"
+          title="Zoom: 1850–2026" aria-pressed="false">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.25"></circle><path d="m10.2 10.2 4.5 4.5"></path><path id="zoomPlus" d="M7 4.9v4.2M4.9 7h4.2"></path><path id="zoomMinus" d="M4.9 7h4.2" style="display:none"></path></svg>
+        </button>
+      </div>
+    </section>
+    <footer><span data-i18n="footer.left">LOCAL DATA</span><span data-i18n="footer.right">Combined dashboard + globe build</span></footer>
+  </main>
+
+  <div class="admin-overlay" id="adminPanel" hidden role="dialog" aria-modal="true" aria-label="Admin" data-i18n-aria="admin.aria">
+    <div class="admin-head">
+      <span data-i18n="admin.title">Admin · texts</span>
+      <button id="adminClose" class="settings-close" type="button" aria-label="Close" data-i18n-aria="globe.popover.close">×</button>
+    </div>
+    <p class="events-hint" data-i18n="admin.hint">Edit texts. Saved in browser, overrides defaults. Empty = default. Language: <span id="adminLang"></span>.</p>
+    <div class="admin-tabs" id="adminTabs" role="tablist">
+      <button type="button" class="admin-tab" data-mode="main" aria-pressed="true" data-i18n="admin.mode.main">Main</button>
+      <button type="button" class="admin-tab" data-mode="lists" aria-pressed="false" data-i18n="admin.mode.lists">Species + milestones</button>
+      <button type="button" class="admin-tab" data-mode="info" aria-pressed="false" data-i18n="admin.mode.info">Info</button>
+    </div>
+    <div class="admin-toolbar" id="adminTextsToolbar">
+      <select id="adminLangSelect" class="settings-select"><option value="en">English</option><option value="ru">Русский</option></select>
+      <input id="adminFilter" class="admin-filter" type="text" placeholder="Filter…" data-i18n-placeholder="admin.filter">
+    </div>
+    <div class="admin-list" id="adminList"></div>
+    <div class="events-actions">
+      <button id="adminSave" class="settings-save" type="button" data-i18n="admin.save">Save</button>
+      <button id="adminReset" class="settings-reset" type="button" data-i18n="admin.reset">Reset all</button>
+    </div>
+
+    <!-- (6.2) edit lists of species + milestones -->
+    <div class="admin-lists" id="adminLists">
+      <div class="admin-head"><span data-i18n="admin.lists">Lists: species + milestones</span></div>
+      <p class="events-hint" data-i18n="admin.lists.hint">One per line. Civilizations: <code>year | name</code>. Extinctions: <code>year | name | nameEn</code> (nameEn optional). # = comment. Sorted by year.</p>
+      <label class="admin-key" data-i18n="admin.lists.civ">Civilization milestones</label>
+      <textarea id="adminCivText" class="events-textarea" rows="8" spellcheck="false"></textarea>
+      <div class="events-actions">
+        <button id="adminCivApply" class="settings-save" type="button" data-i18n="setting.civEditor.apply">Apply list</button>
+        <button id="adminCivReset" class="settings-reset" type="button" data-i18n="setting.civEditor.reset">Reset to default</button>
+      </div>
+      <label class="admin-key" data-i18n="admin.lists.ext">Extinct species</label>
+      <textarea id="adminExtText" class="events-textarea" rows="8" spellcheck="false"></textarea>
+      <div class="events-actions">
+        <button id="adminExtApply" class="settings-save" type="button" data-i18n="setting.civEditor.apply">Apply list</button>
+        <button id="adminExtReset" class="settings-reset" type="button" data-i18n="setting.civEditor.reset">Reset to default</button>
+      </div>
+      <p id="adminListsStatus" class="events-status" role="status"></p>
+    </div>
+  </div>
+
+  <aside class="info-panel" id="infoPanel" hidden aria-label="Data sources" data-i18n-aria="globe.info.panel.aria">
+    <div class="settings-head">
+      <span data-i18n="globe.info.title">DATA SOURCES</span>
+      <button id="infoClose" class="settings-close" type="button" aria-label="Close" data-i18n-aria="globe.popover.close">×</button>
+    </div>
+    <div class="info-body">
+      <p><strong data-i18n="globe.info.cities.title">Cities and population</strong><br><span data-i18n="globe.info.cities.body">Reba, Reitsma &amp; Seto 2016; UN WUP 2025.</span></p>
+      <p><strong data-i18n="globe.info.ice.title">Ice and sea level</strong><br><span data-i18n="globe.info.ice.body">ICE-6G_C / Peltier et al.; Lambeck et al. 2014.</span></p>
+      <p><strong data-i18n="globe.info.forest.title">Forest cover</strong><br><span data-i18n="globe.info.forest.body">HYDE 3.2 / Ellis et al. 2010 (anthromes, woodland classes).</span></p>
+      <p><strong data-i18n="globe.info.extinctions.title">Extinctions</strong><br><span data-i18n="globe.info.extinctions.body">Synthesis of paleo/historical sources (see project data).</span></p>
+
+    </div>
+  </aside>
+
+  <!-- cards data -->
+  <script src="data/series.js"></script>
+  <script src="data/environmental.js"></script>
+  <script src="data/land.js"></script>
+  <script src="data/night-sky.js"></script>
+  <script src="data/energy.js"></script>
+  <script src="data/population-regions.js"></script>
+  <!-- globe data -->
+  <script src="data/assets.js"></script>
+  <script src="data/sea-level.js"></script>
+  <script src="data/cities.js"></script>
+  <script src="data/extinctions.js"></script>
+  <script src="data/civilizations.js"></script>
+  <script src="data/meteors.js"></script>
+  <!-- modules -->
+  <script src="modules/i18n.js"></script>
+  <script src="modules/i18n-extra.js"></script>
+  <script src="modules/energy-reconstruction.js"></script>
+  <script src="modules/card-content.js"></script>
+  <script src="modules/timeline.js"></script>
+  <script src="modules/charts.js"></script>
+  <script src="modules/cards.js"></script>
+  <!-- globe modules -->
+  <script src="modules/util.js"></script>
+  <script src="modules/themes.js"></script>
+  <script src="modules/globe.js"></script>
+  <script src="modules/cities.js"></script>
+  <script src="modules/extinctions.js"></script>
+  <script src="modules/civilizations.js"></script>
+  <script src="modules/meteors.js"></script>
+  <!-- app -->
+  <script src="modules/globe-app.js"></script>
+  <script src="modules/settings.js"></script>
+  <script src="modules/admin.js"></script>
+  <script src="modules/app.js"></script>
+</body>
+</html>
