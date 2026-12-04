@@ -413,7 +413,7 @@
         const key = card.dataset.card;
         const body = card.querySelector("[data-info-body]");
         if (!body) return;
-        // admin override key card.<key>.info overrides built-in info body
+        // text-override key card.<key>.info (config/i18n-overrides.json) overrides built-in info body
         const ovKey = "card." + key + ".info";
         let html = info[key] || "";
         if (i18n && i18n.dict) {

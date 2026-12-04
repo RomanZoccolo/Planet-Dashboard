@@ -146,8 +146,6 @@ body[data-conn-color="gold"] .card-connections .conn-arrow{fill:rgba(212,192,111
 .zoom-button svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 footer{display:flex;justify-content:space-between;gap:12px;color:#58635a;font:7px var(--mono);letter-spacing:.03em}
 
-
-
 @media(max-width:860px){
   .dashboard{grid-template-rows:auto minmax(0,1fr) auto auto}
   .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}
@@ -513,21 +511,6 @@ footer{display:flex;justify-content:space-between;gap:12px;color:#58635a;font:7p
   margin-top:calc(34px + (var(--globe-zoom-active,1) - 1) * 110px + var(--caption-offset,0px));
 }
 
-/* (5) admin overlay for card + globe-info texts */
-.admin-overlay{position:fixed;inset:0;z-index:100;background:rgba(5,8,6,.92);backdrop-filter:blur(4px);display:flex;flex-direction:column;gap:10px;padding:18px;color:#d6d8cb;font-family:var(--sans)}
-.admin-overlay>.admin-list,.admin-overlay>.admin-lists{flex:1 1 auto;min-height:0}
-.admin-overlay>.events-actions,.admin-overlay>.admin-head,.admin-overlay>.admin-tabs,.admin-overlay>.admin-toolbar,.admin-overlay>.events-hint{flex:none}
-.admin-overlay[hidden]{display:none!important}
-.admin-head{display:flex;align-items:center;justify-content:space-between;color:#a49f7e;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.admin-toolbar{display:flex;gap:8px;align-items:center}
-.admin-filter{flex:1;background:#1b1e17;color:#d6d8cb;border:1px solid #5a5d4f;padding:6px 8px;font:11px var(--sans)}
-.admin-list{overflow-y:auto;border:1px solid #2a2e25;background:#0e110d;scrollbar-width:thin;scrollbar-color:#4c5a4e transparent}
-.admin-row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr) minmax(0,2fr);gap:8px;align-items:start;padding:8px 10px;border-bottom:1px solid #1f231b}
-.admin-key{color:#c5b56d;font:10px var(--mono);word-break:break-all}
-.admin-text{width:100%;min-height:34px;background:#1b1e17;color:#d6d8cb;border:1px solid #5a5d4f;padding:5px 6px;font:11px/1.4 var(--sans);resize:vertical}
-.admin-default{color:#6f7568;font:10px/1.4 var(--sans);word-break:break-word;max-height:54px;overflow:hidden}
-@media(max-width:860px){.admin-row{grid-template-columns:1fr;}.admin-default{display:none}}
-
 /* (5) globe-mode lists: adjustable ceiling + push-up accumulation */
 .stage[data-mode="globe"] .globe-stage .extinctions-panel,
 .stage[data-mode="globe"] .globe-stage .civilizations-panel{max-height:var(--list-max-height,100%);overflow-y:auto}
@@ -539,11 +522,4 @@ body.list-push-up.stage[data-mix="on"] .extinctions-panel,
 body.list-push-up .stage[data-mix="on"] .extinctions-panel,
 body.list-push-up .civilizations-panel{flex-direction:column-reverse;justify-content:flex-end}
 
-.admin-lists{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #2a2e25;overflow-y:auto;min-height:0}
-.admin-lists textarea{width:100%;background:#1b1e17;color:#d6d8cb;border:1px solid #5a5d4f;padding:6px;font:11px/1.4 var(--mono);resize:vertical}
-
-.admin-tabs{display:flex;gap:6px;flex-wrap:wrap}
-.admin-tab{appearance:none;border:1px solid #5a5d4f;background:#1b1e17;color:#98a08f;padding:6px 10px;font:11px var(--sans);cursor:pointer}
-.admin-tab:hover,.admin-tab:focus-visible{border-color:var(--gold);outline:none}
-.admin-tab[aria-pressed="true"]{border-color:var(--gold);background:#23271d;color:#f0eedf}
 [hidden]{display:none!important}

@@ -13,34 +13,34 @@
     // cards
     showCodes: false,
     autoZoom: true,
-    showConnections: false,
-    connColor: "white",
+    showConnections: true,
+    connColor: "gold",
     lang: "en",
     screen: "ecology",
     // mix (combined)
-    mixGlobe: false,     // show globe in Ecology/Economy
-    globeZoom: 100,      // % (globe mode)
-    mixGlobeZoom: 100,   // % (mix mode)
+    mixGlobe: true,      // show globe in Ecology/Economy
+    globeZoom: 155,      // % (globe mode)
+    mixGlobeZoom: 165,   // % (mix mode)
     // globe
     theme: "blue-marble",
-    atmosphere: 67,
+    atmosphere: 73,
     density: 100,
-    hue: 46,
+    hue: 43,
     forest: 95,
-    forestHue: 109,
+    forestHue: 96,
     extinctions: true,       // globe mode
     civilizations: true,     // globe mode
-    extinctionsMix: true,    // mix mode
-    civilizationsMix: true,  // mix mode
-    citySize: 100,           // %
-    landHue: 0,              // degrees
-    autoRotateSpeed: 0,      // 0..2; 1 = very slow, 2 = slow; 0 = off
-    captionOffsetGlobe: 0,   // px; caption height in globe mode
-    captionOffsetMix: 0,     // px; caption height in mix mode
+    extinctionsMix: false,   // mix mode
+    civilizationsMix: false, // mix mode
+    citySize: 50,            // %
+    landHue: -3,             // degrees
+    autoRotateSpeed: 0.3,    // 0..2; 1 = very slow, 2 = slow; 0 = off
+    captionOffsetGlobe: 2,   // px; caption height in globe mode
+    captionOffsetMix: -112,  // px; caption height in mix mode
     listCeiling: 0,          // px; raise the list "ceiling" in globe mode (0 = default ~equator)
-    listPushUp: true,        // newly added list items push earlier ones up
-    extinctionCross: true,
-    extinctionHoldSeconds: 6,
+    listPushUp: false,       // newly added list items push earlier ones up
+    extinctionCross: false,
+    extinctionHoldSeconds: 4,
     meteorSpeed: 35,
     meteorTrail: 35,
     meteorWave: 35,
@@ -75,7 +75,7 @@
     const $ = id => document.getElementById(id);
 
     const panel = $("settingsPanel");
-    const settingsButton = $("settingsButton");
+    // NOTE: no on-screen settings button; panel opens only with Shift+S.
 
     let state = { ...DEFAULTS };
 
@@ -298,18 +298,12 @@
     const resetButton = $("settingsReset");
     if (resetButton) resetButton.addEventListener("click", () => { state = { ...DEFAULTS }; apply(true); populateThemes(); });
 
-    // panel open/close (cards-style button)
-    if (settingsButton && panel) {
-      settingsButton.addEventListener("click", () => {
-        const open = panel.hidden;
-        panel.hidden = !open;
-        settingsButton.setAttribute("aria-expanded", String(open));
-      });
+    // panel open/close. No on-screen button: Shift+S toggles, Escape / outside-click close.
+    if (panel) {
       document.addEventListener("click", (e) => {
         if (panel.hidden) return;
-        if (panel.contains(e.target) || settingsButton.contains(e.target)) return;
+        if (panel.contains(e.target)) return;
         panel.hidden = true;
-        settingsButton.setAttribute("aria-expanded", "false");
       });
     }
     // Shift+S toggles panel (carried over from the globe project)
@@ -323,15 +317,12 @@
         );
         if (typing) return;
         event.preventDefault();
-        const open = panel.hidden;
-        panel.hidden = !open;
-        settingsButton.setAttribute("aria-expanded", String(open));
+        panel.hidden = !panel.hidden;
         return;
       }
       if (event.key === "Escape" && !panel.hidden) {
         event.preventDefault();
         panel.hidden = true;
-        settingsButton.setAttribute("aria-expanded", "false");
       }
     });
 

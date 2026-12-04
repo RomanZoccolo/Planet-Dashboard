@@ -5,7 +5,7 @@
 - `Planet-cards-only-experiment` — мини-дашборд «приборная панель» (карточки экологии/экономики, двуязычие, таймлайн);
 - `Planet-globe-module-experiment` — мини-глобус планеты (глобус, города, вымершие виды, цивилизационные вехи, метеориты, темы, слои/настройки).
 
-Самостоятельный статический проект: открой `index.html` в браузере, без сборки и сетевых зависимостей. Данные — обычные локальные скрипты; ассеты глобуса встроены в `data/assets.js` (base64) + папка `assets/`. Настройки сохраняются в `localStorage` (`planet-combined-settings`), редактируемый список вех — `planet-mini-globe-civilizations`; при первом запуске подхватываются настройки исходных проектов; `config/planet-settings.json` задаёт стартовые значения глобуса.
+Самостоятельный статический проект: открой `index.html` в браузере, без сборки и сетевых зависимостей. Данные — обычные локальные скрипты; ассеты глобуса встроены в `data/assets.js` (base64) + папка `assets/`. Настройки сохраняются в `localStorage` (`planet-combined-settings`), редактируемый список вех — `planet-mini-globe-civilizations`; при первом запуске подхватываются настройки исходных проектов; `config/planet-settings.json` задаёт стартовые значения глобуса; `config/i18n-overrides.json` — read-only переопределения текстов поверх встроенного словаря. Этот проект **ничего не пишет** на диск и читает конфиг только для чтения.
 
 ## Объединённый интерфейс
 
@@ -19,7 +19,7 @@
 
 ## Объединённые настройки
 
-Одна панель настроек (⚙, `Shift+S`):
+Одна панель настроек, вызывается **только `Shift+S`** (кнопки нет; `Esc`/клик снаружи закрывает):
 
 - **язык** (English / Русский);
 - карточки: автозум на 1850, линии связей при info, цвет линий, коды карточек;
@@ -43,11 +43,32 @@
 ## Структура
 
 - `index.html`, `styles.css`
-- `modules/i18n.js`, `modules/i18n-extra.js` — двуязычный словарь;
+- `modules/i18n.js`, `modules/i18n-extra.js` — двуязычный словарь; `modules/i18n-overrides.js` — read-only переопределения из `config/i18n-overrides.json`;
 - `modules/app.js` — режимы, объединённые настройки, общий таймлайн, редактор вех;
 - `modules/settings.js` — объединённая панель настроек;
 - `modules/timeline.js` — общий таймлайн + черточки;
 - карточки: `modules/cards.js`, `modules/card-content.js`, `modules/charts.js`, `modules/energy-reconstruction.js`;
 - глобус: `modules/globe.js`, `modules/cities.js`, `modules/extinctions.js`, `modules/civilizations.js`, `modules/meteors.js`, `modules/themes.js`, `modules/util.js`, `modules/globe-app.js`;
 - данные: `data/series.js`, `data/environmental.js`, `data/land.js`, `data/night-sky.js`, `data/energy.js`, `data/population-regions.js`, `data/assets.js`, `data/sea-level.js`, `data/cities.js`, `data/extinctions.js`, `data/civilizations.js`, `data/meteors.js`;
-- `assets/`, `config/planet-settings.json`.
+- `assets/`, `config/planet-settings.json`, `config/i18n-overrides.json`.
+
+## Админка (отдельный локальный проект)
+
+**В этом публичном проекте админки нет.** Публичный проект только **читает** файлы настройки
+(`config/*.json`, `data/*`) и ничего не пишет на диск; правки содержимого не выполняются.
+
+Админка вынесена в **отдельный локальный проект на этом компьютере** (другая папка,
+по умолчанию `../Planet Dashboard Admin`, **не** подключённый к публичному GitHub-репозиторию).
+Он читает словари/данные этого проекта и **сохраняет**:
+
+- `config/i18n-overrides.json` — переопределения текстов `{ "en": {...}, "ru": {...} }`;
+- `config/planet-settings.json` — стартовые значения глобуса;
+- `data/civilizations.js`, `data/extinctions.js` — списки вех и вымерших видов.
+
+Публичный проект подхватывает изменения при перезагрузке. Правки пользователя в самой панели
+настроек (`Shift+S`, `localStorage`) остаются и имеют приоритет над файлами для этого браузера.
+
+> Раньше админка сохраняла переопределения в `localStorage` (`planet-combined-i18n-overrides`),
+> `planet-mini-globe-civilizations`, `planet-mini-globe-extinctions` в браузере. Теперь публичный
+> проект эти ключи не использует и не пишет их для админки; источник правды — файлы.
+
