@@ -3,6 +3,8 @@
 
   // Combined settings: cards settings + globe ("layers") settings + mix + language.
   const STORAGE_KEY = "planet-combined-settings";
+  // bump to one-time re-apply updated defaults over a stale saved snapshot
+  const SETTINGS_VERSION = 2;
   // carry-over key from the globe-only project (read once, never written)
   const GLOBE_LEGACY_KEY = "planet-mini-globe-settings";
   // carry-over key from the cards-only project (read once, never written)
@@ -106,6 +108,18 @@
       });
     });
 
+    // one-time migration: a saved snapshot without the current `version` must not
+    // re-enable options that are disabled by default in this build.
+    const storedVersion = (stored && typeof stored === "object") ? stored.version : null;
+    if (storedVersion !== SETTINGS_VERSION) {
+      ["extinctionsMix", "civilizationsMix", "extinctionCross", "listPushUp"].forEach(k => { state[k] = DEFAULTS[k]; });
+      state.extinctions = DEFAULTS.extinctions;
+      state.civilizations = DEFAULTS.civilizations;
+      state.showConnections = DEFAULTS.showConnections;
+      state.connColor = DEFAULTS.connColor;
+      state.extinctionHoldSeconds = DEFAULTS.extinctionHoldSeconds;
+    }
+
     // populate theme options (single source of truth: modules/themes.js), per language
     const themeSelect = $("themeSelect");
     function populateThemes() {
@@ -126,7 +140,7 @@
     populateThemes();
 
     function persist() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) { /* localStorage may be unavailable */ }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, version: SETTINGS_VERSION })); } catch (_) { /* localStorage may be unavailable */ }
     }
 
     function apply(save) {
