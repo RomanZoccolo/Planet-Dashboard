@@ -26,6 +26,18 @@
         <button type="button" class="screen-tab" data-screen="globe" aria-pressed="false" data-i18n="screen.globe">Globe</button>
       </nav>
       <div class="topbar-right">
+        <div class="license-wrap">
+          <button id="licenseButton" class="text-button" type="button" aria-expanded="false" aria-controls="licensePanel" data-i18n="license.button">License</button>
+          <div id="licensePanel" class="settings-panel license-panel" hidden>
+            <p class="settings-section" data-i18n="license.title">License</p>
+            <div class="license-body">
+              <p>© 2026 Roman Sokolov (<a href="https://romansokolov.com" target="_blank" rel="noopener">romansokolov.com</a>).</p>
+              <p data-i18n="license.code">The code and visual design of this project are shared for demonstration and personal use unless otherwise agreed with the author.</p>
+              <p data-i18n="license.data">Data, maps, textures, and images remain the property of their respective authors and sources. Source attributions are listed in each card’s info (i) and in the project README.</p>
+              <p data-i18n="license.third">Third-party datasets are subject to the original licenses/terms of their providers (including FAO, Our World in Data, PANGAEA, NOAA, NASA/USGS, and other cited sources).</p>
+            </div>
+          </div>
+        </div>
         <div class="selected-time"><span data-i18n="time.label">TIME SLICE</span><strong id="selectedDate">2026</strong></div>
         <div class="settings-wrap">
           <button id="settingsButton" class="icon-button" type="button" aria-label="Settings" data-i18n-aria="settings.aria" aria-expanded="false" aria-controls="settingsPanel" title="Settings" data-i18n-title="settings.aria">
@@ -226,7 +238,7 @@
         </button>
       </div>
     </section>
-    <footer><span data-i18n="footer.left">LOCAL DATA</span><span data-i18n="footer.right">Combined dashboard + globe build</span></footer>
+    <footer><span data-i18n="footer.left">LOCAL DATA</span><a class="footer-center" href="https://romansokolov.com" target="_blank" rel="noopener">romansokolov.com</a><span data-i18n="footer.right">Combined dashboard + globe build</span></footer>
   </main>
 
   <div class="admin-overlay" id="adminPanel" hidden role="dialog" aria-modal="true" aria-label="Admin" data-i18n-aria="admin.aria">

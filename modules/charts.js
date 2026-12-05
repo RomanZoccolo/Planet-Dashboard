@@ -120,12 +120,36 @@
     return shapes.join("");
   }
   function chemistry(rows, state, box) {
+    const span = Math.max(1, state.range.end - state.range.start);
+    const maxGap = span * 0.5;
+    function interpEdge(boundary, a, b) {
+      const denom = (b.year - a.year);
+      const t = denom === 0 ? 0 : (boundary - a.year) / denom;
+      return {
+        year: boundary,
+        value: a.value + (b.value - a.value) * t,
+        approximate: !!(a.approximate || b.approximate),
+        source: a.source || b.source,
+        lower: (Number.isFinite(a.lower) && Number.isFinite(b.lower)) ? a.lower + (b.lower - a.lower) * t : undefined,
+        upper: (Number.isFinite(a.upper) && Number.isFinite(b.upper)) ? a.upper + (b.upper - a.upper) * t : undefined,
+        sd: (Number.isFinite(a.sd) && Number.isFinite(b.sd)) ? a.sd + (b.sd - a.sd) * t : undefined
+      };
+    }
     let visible = rowsInRange(rows, state.range);
     if (visible.length) {
       const firstIdx = rows.indexOf(visible[0]);
-      if (firstIdx > 0) visible = [rows[firstIdx - 1]].concat(visible);
-      const lastIdx = rows.indexOf(visible[visible.length - 1]);
-      if (lastIdx >= 0 && lastIdx < rows.length - 1) visible = visible.concat([rows[lastIdx + 1]]);
+      if (firstIdx > 0 && visible[0].year > state.range.start) {
+        const prev = rows[firstIdx - 1];
+        if ((state.range.start - prev.year) <= maxGap) visible = [prev].concat(visible);
+        else visible = [interpEdge(state.range.start, prev, visible[0])].concat(visible);
+      }
+      const lastIn = rowsInRange(rows, state.range);
+      const lastIdx = rows.indexOf(lastIn[lastIn.length - 1]);
+      if (lastIdx >= 0 && lastIdx < rows.length - 1 && lastIn[lastIn.length - 1].year < state.range.end) {
+        const next = rows[lastIdx + 1];
+        if ((next.year - state.range.end) <= maxGap) visible = visible.concat([next]);
+        else visible = visible.concat([interpEdge(state.range.end, lastIn[lastIn.length - 1], next)]);
+      }
     } else {
       const before = [];
       const after = [];
@@ -133,9 +157,23 @@
         if (row.year < state.range.start) before.push(row);
         else if (row.year > state.range.end) after.push(row);
       });
-      if (before.length && after.length) visible = [before[before.length - 1], after[0]];
-      else if (before.length) visible = [before[before.length - 1]];
-      else if (after.length) visible = [after[0]];
+      const b = before.length ? before[before.length - 1] : null;
+      const a = after.length ? after[0] : null;
+      if (b && a) {
+        const bOk = (state.range.start - b.year) <= maxGap;
+        const aOk = (a.year - state.range.end) <= maxGap;
+        if (bOk && aOk) visible = [b, a];
+        else {
+          // interpolate to range edges so the line spans the view
+          const left = interpEdge(state.range.start, b, a);
+          const right = interpEdge(state.range.end, b, a);
+          visible = [left, right];
+        }
+      } else if (b) {
+        visible = ((state.range.start - b.year) <= maxGap) ? [b] : [interpEdge(state.range.start, b, b)];
+      } else if (a) {
+        visible = ((a.year - state.range.end) <= maxGap) ? [a] : [interpEdge(state.range.end, a, a)];
+      }
     }
     if (!visible.length) return markerFor(state.year, state.range, box);
     const lo = row => Number.isFinite(row.lower) ? row.lower : (Number.isFinite(row.sd) ? row.value - row.sd : row.value);

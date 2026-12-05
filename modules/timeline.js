@@ -55,6 +55,18 @@
     const zoomMinus = document.getElementById("zoomMinus");
     const ticksElement = document.getElementById("timelineTicks");
 
+    // First launch: subtle invite shine for play/zoom.
+    try {
+      const inviteKey = "planet-invite-shine-v1";
+      if (!localStorage.getItem(inviteKey)) {
+        [playButton, zoomButton].forEach(btn => { if (btn) btn.classList.add("invite-shine"); });
+        localStorage.setItem(inviteKey, "1");
+        setTimeout(() => {
+          [playButton, zoomButton].forEach(btn => { if (btn) btn.classList.remove("invite-shine"); });
+        }, 3000);
+      }
+    } catch (_) {}
+
     let year = MAX_YEAR;
     let zoomed = false;
     let timer = null;

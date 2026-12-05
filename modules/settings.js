@@ -13,34 +13,34 @@
     // cards
     showCodes: false,
     autoZoom: true,
-    showConnections: false,
-    connColor: "white",
+    showConnections: true,
+    connColor: "gold",
     lang: "en",
     screen: "ecology",
     // mix (combined)
-    mixGlobe: false,     // show globe in Ecology/Economy
-    globeZoom: 100,      // % (globe mode)
-    mixGlobeZoom: 100,   // % (mix mode)
+    mixGlobe: true,      // show globe in Ecology/Economy
+    globeZoom: 140,      // % (globe mode)
+    mixGlobeZoom: 165,   // % (mix mode)
     // globe
     theme: "blue-marble",
     atmosphere: 67,
     density: 100,
-    hue: 46,
-    forest: 95,
-    forestHue: 109,
+    hue: 40,
+    forest: 100,
+    forestHue: 97,
     extinctions: true,       // globe mode
     civilizations: true,     // globe mode
-    extinctionsMix: true,    // mix mode
-    civilizationsMix: true,  // mix mode
-    citySize: 100,           // %
-    landHue: 0,              // degrees
-    autoRotateSpeed: 0,      // 0..2; 1 = very slow, 2 = slow; 0 = off
-    captionOffsetGlobe: 0,   // px; caption height in globe mode
-    captionOffsetMix: 0,     // px; caption height in mix mode
+    extinctionsMix: false,   // mix mode
+    civilizationsMix: false, // mix mode
+    citySize: 45,            // %
+    landHue: -9,             // degrees
+    autoRotateSpeed: 0.3,    // 0..2; 1 = very slow, 2 = slow; 0 = off
+    captionOffsetGlobe: 64,  // px; caption height in globe mode
+    captionOffsetMix: -46,   // px; caption height in mix mode
     listCeiling: 0,          // px; raise the list "ceiling" in globe mode (0 = default ~equator)
-    listPushUp: true,        // newly added list items push earlier ones up
-    extinctionCross: true,
-    extinctionHoldSeconds: 6,
+    listPushUp: false,       // newly added list items push earlier ones up
+    extinctionCross: false,
+    extinctionHoldSeconds: 4,
     meteorSpeed: 35,
     meteorTrail: 35,
     meteorWave: 35,
@@ -312,6 +312,28 @@
         settingsButton.setAttribute("aria-expanded", "false");
       });
     }
+    // license panel
+    const licenseButton = $("licenseButton");
+    const licensePanel = $("licensePanel");
+    if (licenseButton && licensePanel) {
+      licenseButton.addEventListener("click", () => {
+        const open = licensePanel.hidden;
+        licensePanel.hidden = !open;
+        licenseButton.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", (e) => {
+        if (licensePanel.hidden) return;
+        if (licensePanel.contains(e.target) || licenseButton.contains(e.target)) return;
+        licensePanel.hidden = true;
+        licenseButton.setAttribute("aria-expanded", "false");
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !licensePanel.hidden) {
+          licensePanel.hidden = true;
+          licenseButton.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
     // Shift+S toggles panel (carried over from the globe project)
     window.addEventListener("keydown", event => {
       if (!panel) return;
@@ -347,11 +369,12 @@
         if (!response.ok) return;
         const config = await response.json();
         if (config && typeof config === "object") {
-          ["atmosphere", "density", "hue", "forest", "forestHue", "extinctionHoldSeconds", "meteorSpeed", "meteorTrail", "meteorWave", "meteorMinScale", "globeZoom"].forEach(k => {
+          ["atmosphere", "density", "hue", "forest", "forestHue", "extinctionHoldSeconds", "meteorSpeed", "meteorTrail", "meteorWave", "meteorMinScale", "globeZoom", "mixGlobeZoom", "citySize", "landHue", "autoRotateSpeed", "captionOffsetGlobe", "captionOffsetMix", "listCeiling"].forEach(k => {
             if (typeof config[k] === "number" && stored === null) state[k] = config[k];
           });
           if (typeof config.theme === "string" && stored === null) state.theme = config.theme;
-          ["autoZoom", "extinctions", "extinctionCross", "civilizations", "mixGlobe", "extinctionsMix", "civilizationsMix"].forEach(k => {
+          if (typeof config.connColor === "string" && stored === null) state.connColor = config.connColor;
+          ["autoZoom", "extinctions", "extinctionCross", "civilizations", "mixGlobe", "extinctionsMix", "civilizationsMix", "showConnections", "showCodes", "listPushUp"].forEach(k => {
             if (typeof config[k] === "boolean" && stored === null) state[k] = config[k];
           });
           apply(true);
