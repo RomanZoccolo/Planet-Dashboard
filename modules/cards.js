@@ -209,6 +209,56 @@
 
     renderEnergy(readCard(root, "energyBySource"), year);
 
+    // ---- Biology section ----
+    renderCoralBleaching(readCard(root, "coralBleaching"), year);
+    renderExtinctSpecies(readCard(root, "extinctSpecies"), year);
+    renderLivingLongLived(readCard(root, "livingLongLived"), year);
+
+    const extinctionRate = latestAtOrBefore((window.EXTINCTION_RATE_DATA && window.EXTINCTION_RATE_DATA.series) || [], year);
+    if (extinctionRate) {
+      const ru = lang() === "ru";
+      const meta = observationYear(extinctionRate.year) + " · " + (extinctionRate.source || "E/MSY")
+        + (ru ? " · фон ~0,1–2 E/MSY" : " · background ~0.1–2 E/MSY");
+      setReading(readCard(root, "extinctionRate"), nf({ maximumFractionDigits: 1 }).format(extinctionRate.value) + " E/MSY", meta, "≈");
+    } else {
+      setReading(readCard(root, "extinctionRate"), "—", t("meta.noData"));
+    }
+
+    const mega = latestAtOrBefore((window.MEGAFAUNA_ABUNDANCE_DATA && window.MEGAFAUNA_ABUNDANCE_DATA.series) || [], year);
+    if (mega) {
+      const ru = lang() === "ru";
+      const unit = ru ? (window.MEGAFAUNA_ABUNDANCE_DATA.unitRu || "млн особей") : (window.MEGAFAUNA_ABUNDANCE_DATA.unit || "M individuals");
+      const meta = observationYear(mega.year) + " · " + (mega.source || "Bergman 2023") + (ru ? " · крупные наземные животные" : " · terrestrial megafauna");
+      setReading(readCard(root, "megafaunaAbundance"), nf({ maximumFractionDigits: 0 }).format(mega.value) + " " + unit, meta, "≈");
+    } else {
+      setReading(readCard(root, "megafaunaAbundance"), "—", t("meta.noData"));
+    }
+
+    const wildMammal = latestAtOrBefore((window.WILD_MAMMAL_BIOMASS_DATA && window.WILD_MAMMAL_BIOMASS_DATA.series) || [], year);
+    if (wildMammal) {
+      const ru = lang() === "ru";
+      const unit = ru ? (window.WILD_MAMMAL_BIOMASS_DATA.unitRu || "млн т C") : (window.WILD_MAMMAL_BIOMASS_DATA.unit || "Mt C");
+      const meta = observationYear(wildMammal.year) + " · " + (wildMammal.source || "") + (ru ? " · дикие наземные млекопитающие" : " · wild terrestrial mammals");
+      setReading(readCard(root, "wildMammalBiomass"), nf({ maximumFractionDigits: 0 }).format(wildMammal.value) + " " + unit, meta, wildMammal.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "wildMammalBiomass"), "—", t("meta.noData"));
+    }
+
+    const marineCard = readCard(root, "marineFoodWeb");
+    if (marineCard) {
+      const D = window.MARINE_FOOD_WEB_DATA || {};
+      const windows = D.windows || [];
+      const series = D.series || [];
+      const y = year;
+      const win = windows.find(function (w) { return y >= w.from && y < w.to; }) || windows[windows.length - 1];
+      const row = latestAtOrBefore(series, y) || series[0];
+      const ru = lang() === "ru";
+      const label = row ? (nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(row.value) + " " + (ru ? "СТУ" : "MTL")) : "—";
+      const winLabel = win ? (ru ? win.ru : win.en) : "";
+      const meta = (winLabel ? winLabel + " · " : "") + (ru ? "схематический якорь · не глобальный ряд" : "schematic anchor · not a global series");
+      setReading(marineCard, label, meta, "≈");
+    }
+
     const ice = latestAtOrBefore(DATA.iceArea, year);
     if (ice) {
       let source = ice.source || t("meta.sea.reconstruction"), badge = "≈";
@@ -220,6 +270,85 @@
     } else {
       setReading(readCard(root, "iceArea"), "—", t("meta.noData"));
     }
+  }
+
+  function renderCoralBleaching(card, year) {
+    if (!card) return;
+    const rows = (window.CORAL_BLEACHING_DATA && window.CORAL_BLEACHING_DATA.series) || [];
+    const row = nearest(rows, year);
+    if (!row) { setReading(card, "—", t("meta.noData")); return; }
+    const stressed = Math.max(0, Math.min(100, Number(row.stressed) || 0));
+    const stable = Math.max(0, Math.min(100, 100 - stressed));
+    const ru = lang() === "ru";
+    const src = row.source ? " · " + row.source : "";
+    const meta = observationYear(row.year)
+      + (ru ? " · площадь рифов · тепловой стресс DHW≥4" : " · reef area · heat stress DHW≥4")
+      + src;
+    setReading(card, dec2(stressed) + "%", meta, "≈");
+    const stressedSeg = card.querySelector('[data-coral-segment="stressed"]');
+    const stableSeg = card.querySelector('[data-coral-segment="stable"]');
+    if (stressedSeg) stressedSeg.style.width = stressed + "%";
+    if (stableSeg) stableSeg.style.width = stable + "%";
+    const share = card.querySelector(".land-share");
+    if (share) {
+      share.setAttribute("aria-label", ru
+        ? "Обесцвечивание кораллов: под тепловым стрессом " + dec2(stressed) + " процентов, без теплового стресса обесцвечивания " + dec2(stable) + " процентов площади рифов"
+        : "Coral bleaching: bleaching-level heat stress " + dec2(stressed) + "%, no bleaching-level heat stress " + dec2(stable) + "% of reef area");
+    }
+  }
+
+  function renderExtinctSpecies(card, year) {
+    if (!card) return;
+    const data = window.EXTINCT_SPECIES_DATA;
+    if (!data || !data.groups) { setReading(card, "—", t("meta.noData")); return; }
+    const ru = lang() === "ru";
+    const fmt = nf({ maximumFractionDigits: 0 });
+    const startYear = 1500;
+    const endYear = Number(data.year) || 2025;
+    const tYear = Math.max(startYear, Math.min(endYear, year));
+    const progress = endYear > startYear ? (tYear - startYear) / (endYear - startYear) : 1;
+    const valueAt = function (g) {
+      const total = (Number(g.ex) || 0) + (Number(g.ew) || 0);
+      return Math.round(total * progress);
+    };
+    const all = data.groups.find(function (g) { return g.key === "all"; });
+    const total = all ? valueAt(all) : 0;
+    const meta = (ru ? "зарегистрировано с 1500 г. · IUCN Red List 2025 · EX + EW · ≈ интерполяция" : "recorded since 1500 · IUCN Red List 2025 · EX + EW · ≈ interpolated");
+    setReading(card, fmt.format(total), meta, "≈");
+    data.groups.forEach(function (g) {
+      const el = card.querySelector('[data-extinct-value="' + g.key + '"]');
+      if (el) el.textContent = fmt.format(valueAt(g));
+    });
+  }
+
+  function renderLivingLongLived(card, year) {
+    if (!card) return;
+    const D = window.LIVING_LONG_LIVED_DATA;
+    if (!D || !D.organisms) { setReading(card, "—", t("meta.noData")); return; }
+    const ru = lang() === "ru";
+    const fmt = nf({ maximumFractionDigits: 0 });
+    const minBirth = -10000; // timeline start: % of 12,026-year timeline
+    const endYear = 2026;
+    const spanTotal = Math.max(1, endYear - minBirth);
+    const y = Math.max(minBirth, Math.min(endYear, year));
+    const orgs = D.organisms.slice().sort(function (a, b) { return a.birthYear - b.birthYear; });
+    orgs.forEach(function (o) {
+      const born = y >= o.birthYear;
+      const age = born ? Math.max(0, Math.round(y - o.birthYear)) : 0;
+      const ageEl = card.querySelector('[data-longlived-age="' + o.key + '"]');
+      const spanEl = card.querySelector('[data-longlived-span="' + o.key + '"]');
+      const fillEl = card.querySelector('[data-longlived-fill="' + o.key + '"]');
+      if (ageEl) ageEl.textContent = born ? (o.approximate ? "≈ " : "") + fmt.format(age) + (ru ? " лет" : " yrs") : "—";
+      const start = Math.max(o.birthYear, minBirth);
+      const left = ((start - minBirth) / spanTotal) * 100;
+      const fullW = ((endYear - start) / spanTotal) * 100;
+      const fillEnd = Math.max(start, Math.min(y, endYear));
+      const fillW = born ? ((fillEnd - start) / spanTotal) * 100 : 0;
+      if (spanEl) { spanEl.style.left = left + "%"; spanEl.style.width = Math.max(0, fullW) + "%"; }
+      if (fillEl) { fillEl.style.left = left + "%"; fillEl.style.width = Math.max(0, fillW) + "%"; }
+    });
+    const meta = ru ? "возраст на выбранный год · ≈" : "age at selected year · ≈";
+    setReading(card, "", meta, "");
   }
 
   function energyUnit(E) { return lang() === "ru" ? ((E && E.unitShortRu) || "ТВт·ч") : ((E && E.unitShort) || "TWh"); }
@@ -325,6 +454,54 @@
         + '<p><span class="source-label">Калибровочные случаи (регионально, не глобально):</span> Maidanetske (3990–3640 до н.э., Украина); Sagalassos (II н.э.); Elba (IV до н.э.–II н.э.); средневековая Моравия (~1400); Лондон (1290–1400).</p>'
         + '<p><span class="source-label">Раздельные компоненты &amp; без двойного счёта:</span> домашнее (дрова, навоз, остатки зерна) vs промышленное (металлургия, керамика, известь, ремесла, бани, городская инфраструктура); уголь считается один раз как топливо; сырая древесина на производство угля не считается дважды.</p>'
         + '<p><span class="source-label">Неопределённость:</span> население, q на человека, масса→энергия, эффективность сгорания, неучтённая промышленность, региональные различия, тайминг фаз; очень широко для доисторических периодов; шаг 100 лет + опорные точки; bottom-up спрос vs top-down предложение не сверяются независимо (см. комментарии в modules/energy-reconstruction.js).</p>'
+      ),
+    coralBleaching: section(
+        '<p>Обесцвечивание кораллов происходит, когда кораллы под стрессом теряют симбиотические водоросли (зооксантеллы) и светлеют. Это не всегда означает гибель: при ослаблении стресса коралл может восстановиться, но длительный или повторяющийся тепловой стресс повышает риск смертности.</p>'
+        + '<p><span class="source-label">Важно:</span> бар показывает долю площади мировых коралловых рифов, подвергшуюся тепловому стрессу уровня обесцвечивания (NOAA Coral Reef Watch, Alert Level 1+, DHW ≥ 4). Это условия, способствующие обесцвечиванию, а не прямое измерение цвета каждого коралла.</p>',
+        '<p><span class="source-label">Данные:</span> NOAA Coral Reef Watch — глобальные события массового обесцвечивания. 1-е событие: 1998 (~21% площади рифов под тепловым стрессом обесцвечивания, широко приводимая оценка). 3-е событие: 2014–2017, 68,2% площади рифов (NOAA CRW). 4-е событие: 2023–2025, ~84,4% площади рифов по состоянию на 30.09.2025 (NOAA CRW).</p>'
+        + '<p><span class="source-label">Контекст:</span> NOAA подтверждает четыре глобальных события массового обесцвечивания (1998, 2010, 2014–2017, 2023–2025). Для 2-го события (2010) накопленная доля площади не показана здесь, чтобы не использовать неуверенное значение.</p>'
+        + '<p><span class="source-label">Ссылки:</span> <a href="https://coralreefwatch.noaa.gov/satellite/research/coral_bleaching_report.php" target="_blank" rel="noopener">NOAA Coral Reef Watch</a>; Global Coral Bleaching Database / van Woesik &amp; Kratochwill 2022 для полевых наблюдений обесцвечивания.</p>'
+      ),
+    extinctSpecies: section(
+        '<p>Карточка показывает количество видов, зарегистрированных как исчезнувшие (EX) или исчезнувшие в дикой природе (EW) с 1500 года по данным IUCN Red List. Это не полная оценка всех вымираний: многие виды исчезли незамеченными или ещё не описаны наукой.</p>'
+        + '<p><span class="source-label">Важно:</span> год последнего наблюдения не совпадает с годом фактического исчезновения, а признание статуса может происходить спустя десятилетия. Накопительный реестр — это нижняя граница, а не точная скорость вымирания.</p>'
+        + '<p><span class="source-label">Динамика по таймлайну:</span> значения между 1500 и 2025 годами интерполируются линейно от 0 до снимка IUCN 2025; это визуальная аппроксимация, а не точная хронология реестра.</p>',
+        '<p><span class="source-label">Источник:</span> IUCN Red List of Threatened Species (2025), обработка Our World in Data — <a href="https://ourworldindata.org/grapher/extinct-species-since-1500" target="_blank" rel="noopener">Recorded species extinctions since 1500</a>.</p>'
+        + '<p><span class="source-label">Показатель:</span> EX + EW по группам; «Прочие» включает остальные таксоны из таблицы IUCN/OWID. Снимок оценки 2025 года.</p>'
+      ),
+    extinctionRate: section(
+        '<p>Скорость вымирания обычно выражают в E/MSY — числе вымираний на миллион видов за год (extinctions per million species-years). Это позволяет сравнивать современность с фоновым уровнем, реконструируемым по ископаемой летописи.</p>'
+        + '<p><span class="source-label">Оценки:</span> фоновая скорость обычно оценивается примерно в 0,1–2 E/MSY. По оценке IPBES, современная скорость вымирания как минимум в десятки–сотни раз превышает среднюю за последние 10 млн лет; около миллиона видов находятся под угрозой исчезновения, и скорость продолжает расти. Современные оценки сильно зависят от группы организмов и методики.</p>'
+        + '<p><span class="source-label">Важно:</span> нельзя надёжно перевести эту оценку в универсальное число видов, исчезающих каждый день. Мы не знаем точного количества существующих видов, особенно насекомых, грибов и микроорганизмов; кроме того, исчезновение часто фиксируется с опозданием.</p>',
+        '<p><span class="source-label">Источники:</span> <a href="https://www.ipbes.net/news/Media-Release-Global-Assessment" target="_blank" rel="noopener">IPBES Global Assessment (2019)</a>; <a href="https://doi.org/10.1126/sciadv.1400253" target="_blank" rel="noopener">Ceballos et al. 2015, Science Advances</a>; <a href="https://doi.org/10.1111/cobi.12380" target="_blank" rel="noopener">Pimm et al. 2014, Conservation Biology</a>; <a href="https://doi.org/10.1111/cobi.12380" target="_blank" rel="noopener">De Vos et al. 2015</a>.</p>'
+        + '<p><span class="source-label">Примечание:</span> значения на графике — приблизительные ориентиры порядка величины (пунктир), а не точный глобальный учёт всех таксонов.</p>'
+      ),
+    megafaunaAbundance: section(
+        '<p>Оценка совокупной численности крупных наземных животных (мегафауны) показывает резкое сокращение после позднего плейстоцена и раннего голоцена. По реконструкции Bergman et al., суммарная численность 457 видов мегафауны снизилась с ~1,1 млрд особей в базовом периоде до ~80 млн в современности.</p>'
+        + '<p><span class="source-label">Важно:</span> 1,1 млрд — это не численность 12 тыс. лет назад, а сравнительный базовый уровень для периода 100–742 тыс. лет назад. Сокращение на 92–95% за последние ~50 тыс. лет относится к совокупной численности/биомассе/энергообороту мегафауны; промежуточные точки на графике — приблизительная реконструкция.</p>',
+        '<p><span class="source-label">Источник:</span> Bergman et al. (2023), <i>Worldwide Late Pleistocene and Early Holocene population declines in extant megafauna...</i>, Nature Communications. <a href="https://doi.org/10.1038/s41467-023-43426-5" target="_blank" rel="noopener">DOI</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10667484/" target="_blank" rel="noopener">PMC</a>.</p>'
+        + '<p><span class="source-label">Примечание:</span> приблизительные значения показаны пунктиром.</p>'
+      ),
+    wildMammalBiomass: section(
+        '<p>Карточка показывает реконструированную биомассу диких наземных млекопитающих. Долгосрочная часть (примерно от 100 000 лет до н.э. до XIX века) основана на приблизительных оценках (высокая неопределённость); современная часть — оценки Greenspoon et al. (2025) для 1850–2020 гг.</p>'
+        + '<p><span class="source-label">Важно:</span> ряды построены разными методами и не склеиваются в один непрерывный ряд — на графике сохранена граница методик/источников. Данные до 10 000 лет до н.э. приведены ориентировочно.</p>',
+        '<p><span class="source-label">Источники:</span> Our World in Data / Barnosky 2008 (долгосрочная реконструкция); Greenspoon et al. (2025), <i>The global biomass of mammals since 1850</i>, Nature Communications. <a href="https://doi.org/10.1038/s41467-025-63888-z" target="_blank" rel="noopener">DOI</a> · <a href="https://ourworldindata.org/wild-mammal-decline" target="_blank" rel="noopener">OWID</a>.</p>'
+        + '<p><span class="source-label">Примечание:</span> приблизительные данные показаны золотистым пунктиром; граница между источниками не сглаживается.</p>'
+      ),
+    marineFoodWeb: section(
+        '<p><span class="source-label">Смысл карточки:</span> после ледниковья у берегов было много крупных долгоживущих хищников (крупная треска, тюлени, морские птицы и др.). Люди постепенно выбивали самых доступных крупных животных и переходили к всё более мелким и «низким» в пищевой цепи — память о прежнем изобилии стиралась («промысел вниз по пищевой сети»). Это не просто смена улова: исчезновение хищников перестраивает экосистемы (трофические каскады), а падение среднего трофического уровня (СТУ) сигнализирует о скрытой хрупкости океана, даже если общий тоннаж улова долго остаётся высоким.</p>'
+        + '<p><span class="source-label">Откуда это видно:</span> кости рыб, морских млекопитающих и птиц из раковинных куч и прибрежных стоянок (археозоология), химические «следы» в костях (стабильные изотопы δ15N/δ13C показывают, кто кого ел), древняя ДНК и биогеохимия в прибрежных отложениях и колониях птиц, а также исторические судовые журналы и архивы уловов XVII–XX веков.</p>'
+        + '<p><span class="source-label">Три сквозных индикатора:</span> <b>средний трофический уровень (СТУ / MTL)</b> — «этаж» пищевой цепи, на котором добыча (хищники вроде трески или тунца ≈ 4 и выше, планктоядные рыбы и беспозвоночные ≈ 2–3); <b>размер тела</b> (по промерам костей/отолитов); <b>сдвиг изотопов δ15N/δ13C</b> (с поправкой на эффект Зюсса) — показывает перестройку самой пищевой сети, а не только смену улова.</p>'
+        + '<p><span class="source-label">Почему это не один ряд:</span> это склейка разных типов свидетельств из разных регионов (NISP/MNI из раскопок ≠ судовые журналы ≠ современные учёты). Поэтому график здесь — схематические якоря (СТУ), а не единая глобальная статистика.</p>',
+        '<p><span class="source-label">Опорные базы/источники:</span> ZooArchNet, Neotoma (FAUNMAP/прибрежные кучи), tDAR/Open Context, BoneCommons/ICAZ (археофауна). IsoBank и IsoMemo/CIMA, компиляции CSIA-AA (PANGAEA/Dryad) — изотопы. sedaDNA в ENA/PANGAEA и орнитогенные архивы (PANGAEA/NOAA NCEI) — природные записи голоцена. HMAP (OBIS/PANGAEA), AOWV/Maury/WhalingHistory — исторический мостик. Калибровка трофических уровней: FishBase/SeaLifeBase. Оценки глобального СТУ уловов: Pauly et al. 1998 (<i>Science</i>); Pauly & Watson 2005; Sea Around Us.</p>'
+        + '<p><span class="source-label">Примечание:</span> значения СТУ на графике — иллюстративные опорные точки (≈), показывающие типичный сдвиг «вниз по пищевой цепи». После 2000 г. глобальный агрегированный СТУ в ряде оценок стабилизировался из-за расширения промысла в открытый океан и на более глубокие воды («fishing through»), при этом во многих прибрежных регионах снижение продолжалось; реальные значения сильно различаются по регионам и методам.</p>'
+      ),
+    livingLongLived: section(
+        '<p>Карточка показывает ныне живущих долгожителей — деревья, клональные растения, морскую траву, коралловую колонию и грибной генет. Возраст указан на выбранный год таймлайна. Горизонтальная линия показывает, какую долю таймлайна 10 000 до н. э.–2026 (12 026 лет) занимает жизнь организма: если организм существовал уже в 10 000 до н. э., линия идёт от левого края до 2026.</p>'
+        + '<p><span class="source-label">Как определяют возраст:</span> методы зависят от объекта. <b>Дендрохронология</b> (подсчёт и перекрёстная датировка годичных колец) — для отдельных деревьев (Мафусаил, Гран-Абуэло, Сарв-э-Абарку), но у очень старых/полых деревьев точный подсчёт может быть ограничен. <b>Радиоуглеродное датирование</b> — для скелета коралловой колонии (Leiopathes) и для древней органики. <b>Генетика клонов</b> — сравнение геномов, накопление соматических мутаций, оценка скорости мутаций, а также размер колонии и скорость роста/распространения (Пандо, Дуб Юрупа, Посидония океаническая). <b>Радиоуглерод + генетика корневой системы</b> — для клональной ели (Старый Тикко), где живые стволы моложе корневой системы. <b>Косвенная геологическая привязка</b> — для королевской ломатии возраст генетической линии выводят по окаменевшим листьям той же линии (≥43 600 лет), а не по прямому датированию живого растения. <b>Модель распространения</b> — для грибного генета (Гумонгус) возраст оценивают по площади и скорости роста мицелия, поэтому разброс большой. <b>Историческая традиция</b> — для Шри-Маха-Бодхи (посадка 288 г. до н. э.).</p>'
+        + '<p><span class="source-label">Важно:</span> большинство возрастов приблизительные (≈). Для клональных организмов это возраст генетической линии/корневой системы/колонии, а не отдельных стволов или полипов. Возраст Пандо обновлён по reviewed preprint eLife 2026 (~12 000–37 000 лет; прежние 80 000 лет — верхняя граница ранней модели).</p>'
+        + '<p><span class="source-label">Изображения:</span> иллюстрации сгенерированы (GPT), используются как условные изображения.</p>',
+        '<p><span class="source-label">Источники/справки:</span> научные публикации и обзоры по Lomatia tasmanica, Pando, Quercus palmeri (Jurupa Oak), Posidonia oceanica, Larrea tridentata (King Clone), Old Tjikko, Alerce Milenario, Armillaria ostoyae (Humongous), Methuselah, Leiopathes sp., Sarv-e Abarkuh, Jaya Sri Maha Bodhi. Оценки могут обновляться.</p>'
       )
     };
     return {
@@ -398,6 +575,54 @@
         + '<p><span class="source-label">Calibration cases (regional, not global):</span> Maidanetske (3990–3640 BCE, Ukraine); Sagalassos (II CE, Anatolia); Elba (IV BCE–II CE, metallurgy); medieval Moravia (~1400); medieval London (1290–1400).</p>'
         + '<p><span class="source-label">Separate components &amp; avoid double counting:</span> domestic (firewood, dung, crop residues) vs industrial (metallurgy, pottery, lime, crafts, public baths, urban infrastructure); charcoal counted once as fuel; raw wood sacrificed to make charcoal not counted twice.</p>'
         + '<p><span class="source-label">Uncertainty:</span> population, per-capita q, fuel mass→energy conversion, combustion efficiency, missing industrial activity, regional variation, phase timing; very wide for prehistory; coarse 100-yr + anchor steps pre-1800; top-down supply vs bottom-up demand not independently reconciled (see model comments in modules/energy-reconstruction.js).</p>'
+      ),
+    coralBleaching: section(
+        '<p>Coral bleaching happens when stressed corals lose their symbiotic algae (zooxanthellae) and turn pale. Bleaching does not always mean death: if stress eases, corals can recover, but prolonged or repeated heat stress increases mortality risk.</p>'
+        + '<p><span class="source-label">Important:</span> the bar shows the share of global coral reef area exposed to bleaching-level heat stress (NOAA Coral Reef Watch, Alert Level 1+, DHW ≥ 4). This measures conditions that promote bleaching, not direct observation of color loss in every individual coral.</p>',
+        '<p><span class="source-label">Data:</span> NOAA Coral Reef Watch — global mass coral bleaching events. 1st event: 1998 (~21% of reef area exposed to bleaching-level heat stress; widely reported estimate). 3rd event: 2014–2017, 68.2% of reef area (NOAA CRW). 4th event: 2023–2025, ~84.4% of reef area as of 2025-09-30 (NOAA CRW).</p>'
+        + '<p><span class="source-label">Context:</span> NOAA confirms four global mass bleaching events (1998, 2010, 2014–2017, 2023–2025). The cumulative reef-area share for the 2nd event (2010) is omitted here to avoid using an uncertain value.</p>'
+        + '<p><span class="source-label">Sources:</span> <a href="https://coralreefwatch.noaa.gov/satellite/research/coral_bleaching_report.php" target="_blank" rel="noopener">NOAA Coral Reef Watch</a>; Global Coral Bleaching Database / van Woesik &amp; Kratochwill 2022 for field bleaching observations.</p>'
+      ),
+    extinctSpecies: section(
+        '<p>This card shows the number of species recorded as extinct (EX) or extinct in the wild (EW) since 1500, based on the IUCN Red List. It is not a complete count of all extinctions: many species disappear unrecorded or were never scientifically described.</p>'
+        + '<p><span class="source-label">Important:</span> the year of last observation is not the year of extinction, and status recognition can take decades. This cumulative registry is a lower bound, not a precise extinction rate.</p>'
+        + '<p><span class="source-label">Timeline dynamics:</span> values between 1500 and 2025 are linearly interpolated from 0 to the IUCN 2025 snapshot; this is a visual approximation, not an exact registry chronology.</p>',
+        '<p><span class="source-label">Source:</span> IUCN Red List of Threatened Species (2025), processed by Our World in Data — <a href="https://ourworldindata.org/grapher/extinct-species-since-1500" target="_blank" rel="noopener">Recorded species extinctions since 1500</a>.</p>'
+        + '<p><span class="source-label">Metric:</span> EX + EW by group; “Others” includes remaining taxa from the IUCN/OWID table. 2025 assessment snapshot.</p>'
+      ),
+    extinctionRate: section(
+        '<p>Extinction rate is usually expressed in E/MSY — extinctions per million species-years. This allows comparison of modern rates with the background rate reconstructed from the fossil record.</p>'
+        + '<p><span class="source-label">Estimates:</span> background rates are commonly estimated at ~0.1–2 E/MSY. IPBES estimates that the current extinction rate is at least tens to hundreds of times higher than the average over the last 10 million years; around one million species are threatened, and the rate continues to increase. Modern estimates vary greatly by taxonomic group and methodology.</p>'
+        + '<p><span class="source-label">Important:</span> this cannot be reliably converted into a universal number of species disappearing every day. We do not know the exact total number of species, especially insects, fungi, and microorganisms; extinctions are also often detected with delay.</p>',
+        '<p><span class="source-label">Sources:</span> <a href="https://www.ipbes.net/news/Media-Release-Global-Assessment" target="_blank" rel="noopener">IPBES Global Assessment (2019)</a>; <a href="https://doi.org/10.1126/sciadv.1400253" target="_blank" rel="noopener">Ceballos et al. 2015, Science Advances</a>; <a href="https://doi.org/10.1111/cobi.12380" target="_blank" rel="noopener">Pimm et al. 2014, Conservation Biology</a>; <a href="https://doi.org/10.1111/cobi.12380" target="_blank" rel="noopener">De Vos et al. 2015</a>.</p>'
+        + '<p><span class="source-label">Note:</span> chart values are approximate order-of-magnitude anchors (dashed), not an exact global count across all taxa.</p>'
+      ),
+    megafaunaAbundance: section(
+        '<p>Estimated total abundance of large terrestrial animals (megafauna) shows a sharp decline after the Late Pleistocene and Early Holocene. Bergman et al. reconstruct a decline from ~1.1 billion individuals in a baseline period to ~80 million today across 457 megafauna species.</p>'
+        + '<p><span class="source-label">Important:</span> 1.1 billion is not a 12,000-years-ago value; it is a comparative baseline for 100,000–742,000 years ago. The 92–95% decline over the past ~50,000 years refers to total megafauna abundance/biomass/energy turnover; intermediate chart points are an approximate reconstruction.</p>',
+        '<p><span class="source-label">Source:</span> Bergman et al. (2023), <i>Worldwide Late Pleistocene and Early Holocene population declines in extant megafauna...</i>, Nature Communications. <a href="https://doi.org/10.1038/s41467-023-43426-5" target="_blank" rel="noopener">DOI</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10667484/" target="_blank" rel="noopener">PMC</a>.</p>'
+        + '<p><span class="source-label">Note:</span> approximate values are shown as dashed lines.</p>'
+      ),
+    wildMammalBiomass: section(
+        '<p>This card shows reconstructed biomass of wild terrestrial mammals. The long-run part (roughly from 100,000 years ago to the 19th century) is based on approximate reconstructions (high uncertainty); the modern part uses Greenspoon et al. (2025) estimates for 1850–2020.</p>'
+        + '<p><span class="source-label">Important:</span> the series use different methods and are not joined into one continuous series — the chart keeps a method/source boundary. Pre-10,000 BCE values are indicative.</p>',
+        '<p><span class="source-label">Sources:</span> Our World in Data / Barnosky 2008 (long-run reconstruction); Greenspoon et al. (2025), <i>The global biomass of mammals since 1850</i>, Nature Communications. <a href="https://doi.org/10.1038/s41467-025-63888-z" target="_blank" rel="noopener">DOI</a> · <a href="https://ourworldindata.org/wild-mammal-decline" target="_blank" rel="noopener">OWID</a>.</p>'
+        + '<p><span class="source-label">Note:</span> approximate data is shown as a gold dashed line; the source boundary is not smoothed.</p>'
+      ),
+    marineFoodWeb: section(
+        '<p><span class="source-label">What this card shows:</span> after the Ice Age, coastal waters teemed with large, long-lived predators (big cod, seals, seabirds, etc.). Over time people depleted the largest, easiest prey and shifted to smaller, lower food-web species — erasing memory of former abundance ("fishing down the food web"). This is not just a change in catch: removing top predators reshapes ecosystems (trophic cascades), and a falling mean trophic level (MTL) signals hidden fragility even when total catch tonnage stays high.</p>'
+        + '<p><span class="source-label">How we know:</span> bones of fish, marine mammals, and birds from shell middens and coastal sites (archaeozoology); chemical traces in bones (stable isotopes δ15N/δ13C show who ate whom); ancient DNA and biogeochemical markers in coastal sediments and seabird colonies; and historical logbooks and catch archives from the 17th–20th centuries.</p>'
+        + '<p><span class="source-label">Three cross-cutting indicators:</span> <b>mean trophic level (MTL)</b> — the "rung" of the food chain of the catch (top predators like cod/tuna ≈ 4+, plankton-eating fish and invertebrates ≈ 2–3); <b>body size</b> (from bone/otolith measurements); and <b>δ15N/δ13C shifts</b> (corrected for the Suess effect) — revealing food-web restructuring, not just changing catches.</p>'
+        + '<p><span class="source-label">Why this is not one series:</span> it combines different evidence types from different regions (NISP/MNI from excavations ≠ logbooks ≠ modern surveys). The chart shows schematic MTL anchors, not a single global statistic.</p>',
+        '<p><span class="source-label">Key datasets/sources:</span> ZooArchNet, Neotoma (FAUNMAP/coastal middens), tDAR/Open Context, BoneCommons/ICAZ (archaeofauna). IsoBank and IsoMemo/CIMA, CSIA-AA compilations (PANGAEA/Dryad) — isotopes. sedaDNA in ENA/PANGAEA and ornithogenic deposits (PANGAEA/NOAA NCEI) — natural Holocene records. HMAP (OBIS/PANGAEA), AOWV/Maury/WhalingHistory — historical bridge. Trophic-level calibration: FishBase/SeaLifeBase. Global catch MTL estimates: Pauly et al. 1998 (<i>Science</i>); Pauly & Watson 2005; Sea Around Us.</p>'
+        + '<p><span class="source-label">Note:</span> MTL values on the chart are illustrative anchor points (≈) showing the typical "fishing down" shift. After 2000 the global aggregate MTL plateaued in some assessments due to offshore/deeper expansion of fisheries ("fishing through"), while many coastal regions continued to decline; real values vary widely by region and method.</p>'
+      ),
+    livingLongLived: section(
+        '<p>This card shows currently living long-lived organisms — trees, clonal plants, seagrass, a coral colony, and a fungal genet. Age is shown for the selected timeline year. The horizontal line shows what share of the 10,000 BCE–2026 timeline (12,026 years) the organism has been alive: if it already existed at 10,000 BCE, the line spans from the left edge to 2026.</p>'
+        + '<p><span class="source-label">How age is estimated:</span> methods depend on the organism. <b>Dendrochronology</b> (tree-ring counting and cross-dating) is used for individual trees (Methuselah, Gran Abuelo, Sarv-e Abarkuh), though very old/hollow trees can be hard to date exactly. <b>Radiocarbon dating</b> is used for coral colony skeletons (Leiopathes) and ancient organic material. <b>Clonal genetics</b> uses genome comparison, somatic-mutation accumulation, mutation-rate estimates, and colony size/growth rate (Pando, Jurupa Oak, Posidonia oceanica). <b>Radiocarbon + root-system genetics</b> is used for clonal spruce (Old Tjikko), where living trunks are much younger than the root system. <b>Indirect geological evidence</b>: King’s Lomatia age is inferred from fossilized leaves of the same lineage (≥43,600 years), not direct dating of the living plant. <b>Spread-rate modeling</b> estimates fungal genet age from area and mycelial growth rate (Humongous Fungus), giving a wide range. <b>Historical records/tradition</b> are used for Jaya Sri Maha Bodhi (planted 288 BCE).</p>'
+        + '<p><span class="source-label">Important:</span> most ages are approximate (≈). For clonal organisms this is the age of the genetic lineage/root system/colony, not individual trunks or polyps. Pando’s age is updated to the 2026 eLife reviewed preprint (~12,000–37,000 years; the earlier 80,000-year figure was an upper model bound).</p>'
+        + '<p><span class="source-label">Images:</span> AI-generated illustrations (GPT), used as illustrative placeholders.</p>',
+        '<p><span class="source-label">Sources/references:</span> scientific publications and reviews for Lomatia tasmanica, Pando, Quercus palmeri (Jurupa Oak), Posidonia oceanica, Larrea tridentata (King Clone), Old Tjikko, Alerce Milenario, Armillaria ostoyae (Humongous), Methuselah, Leiopathes sp., Sarv-e Abarkuh, Jaya Sri Maha Bodhi. Estimates may be updated.</p>'
       )
     };
   }
@@ -413,7 +638,7 @@
         const key = card.dataset.card;
         const body = card.querySelector("[data-info-body]");
         if (!body) return;
-        // text-override key card.<key>.info (config/i18n-overrides.json) overrides built-in info body
+        // admin override key card.<key>.info overrides built-in info body
         const ovKey = "card." + key + ".info";
         let html = info[key] || "";
         if (i18n && i18n.dict) {

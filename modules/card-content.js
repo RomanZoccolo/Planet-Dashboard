@@ -20,9 +20,21 @@
     { key: "energyBySource", hasChart: true, chartType: "stacked", set: "economy" }
   ];
 
+  // Biology section (cards-only experiment): living world beyond ecology/economy.
+  const biologyDefinitions = [
+    { key: "coralBleaching", hasChart: false },
+    { key: "extinctSpecies", hasChart: false },
+    { key: "extinctionRate", hasChart: true },
+    { key: "megafaunaAbundance", hasChart: true },
+    { key: "wildMammalBiomass", hasChart: true },
+    { key: "marineFoodWeb", hasChart: true },
+    { key: "livingLongLived", hasChart: false }
+  ];
+
   const sets = {
     ecology: ecologyDefinitions,
-    economy: economyDefinitions
+    economy: economyDefinitions,
+    biology: biologyDefinitions
   };
 
   // Backwards-compatible alias for the original (default) card set.
@@ -57,6 +69,49 @@
           '</div><p class="card-meta" data-meta></p>' +
         '</div>' + info + '</article>';
     }
+    if (card.key === "coralBleaching") {
+      return '<article class="card card-coral-bleaching" data-card="coralBleaching">' + header +
+        '<div class="card-main" data-card-main>' +
+          '<div class="land-body">' +
+            '<div class="land-reading"><div class="card-reading"><span class="card-value" data-value></span><b class="card-badge" data-badge hidden></b></div><p class="land-label">' + t("coralBleaching.label") + '</p></div>' +
+            '<div class="land-share" role="img" aria-label="' + t("coralBleaching.aria") + '">' +
+              '<div class="land-strip coral-strip"><i class="coral-stressed" data-coral-segment="stressed"></i><i class="coral-stable" data-coral-segment="stable"></i></div>' +
+              '<div class="land-legend"><span><i class="coral-stressed-key"></i>' + t("coralBleaching.stressed") + '</span><span><i class="coral-stable-key"></i>' + t("coralBleaching.stable") + '</span></div>' +
+            '</div>' +
+          '</div><p class="card-meta" data-meta></p>' +
+        '</div>' + info + '</article>';
+    }
+    if (card.key === "extinctSpecies") {
+      const groups = ["all","molluscs","birds","plants","fishes","mammals","insects","amphibians","reptiles","others"];
+      const rows = groups.map(function (g) {
+        return '<div class="extinct-row" data-extinct-row="' + g + '"><span class="extinct-name">' + t("extinctSpecies.group." + g) + '</span><span class="extinct-num" data-extinct-value="' + g + '">—</span></div>';
+      }).join("");
+      return '<article class="card card-extinct-species" data-card="extinctSpecies">' + header +
+        '<div class="card-main" data-card-main>' +
+          '<div class="card-reading"><span class="card-value" data-value></span><b class="card-badge" data-badge hidden></b></div>' +
+          '<p class="card-meta" data-meta></p>' +
+          '<div class="extinct-list" role="list" aria-label="' + t("extinctSpecies.aria") + '">' + rows + '</div>' +
+        '</div>' + info + '</article>';
+    }
+    if (card.key === "livingLongLived") {
+      const D = (window.LIVING_LONG_LIVED_DATA && window.LIVING_LONG_LIVED_DATA.organisms) || [];
+      const rows = D.map(function (o) {
+        return '<div class="longlived-row" data-longlived-row="' + o.key + '">' +
+          '<span class="longlived-avatar" data-longlived-avatar="' + o.key + '"><img data-longlived-img="' + o.key + '" alt="" loading="lazy" hidden></span>' +
+          '<div class="longlived-body">' +
+            '<div class="longlived-head"><span class="longlived-name" data-longlived-name="' + o.key + '"></span><span class="longlived-age" data-longlived-age="' + o.key + '">—</span></div>' +
+            '<div class="longlived-sub" data-longlived-sub="' + o.key + '"></div>' +
+            '<div class="longlived-track" aria-hidden="true"><i class="longlived-span" data-longlived-span="' + o.key + '"></i><i class="longlived-fill" data-longlived-fill="' + o.key + '"></i></div>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+      return '<article class="card card-longlived" data-card="livingLongLived">' + header +
+        '<div class="card-main" data-card-main>' +
+          '<div class="card-reading"><span class="card-value" data-value></span><b class="card-badge" data-badge hidden></b></div>' +
+          '<p class="card-meta" data-meta></p>' +
+          '<div class="longlived-list" role="list" aria-label="' + t("livingLongLived.aria") + '">' + rows + '</div>' +
+        '</div>' + info + '</article>';
+    }
     if (card.key === "nightSky") {
       return '<article class="card card-night-sky" data-card="nightSky">' + header +
         '<div class="card-main" data-card-main>' +
@@ -89,7 +144,10 @@
       if (btn) btn.setAttribute("aria-label", t("card.info") + t("card." + key + ".title"));
       if (infoTitle) infoTitle.textContent = t("card.infoTitle");
       const legend = card.querySelector("[data-chart-legend]");
-      if (legend) legend.setAttribute("aria-label", t("energy.legend.aria"));
+      if (legend) {
+        const legendKey = legend.getAttribute("data-chart-legend");
+        legend.setAttribute("aria-label", t(legendKey === "energyBySource" ? "energy.legend.aria" : legendKey + ".legend.aria"));
+      }
       if (key === "land") {
         const label = card.querySelector(".land-label");
         const share = card.querySelector(".land-share");
@@ -109,8 +167,65 @@
         if (legends[0]) legends[0].lastChild.textContent = t("nightSky.polluted");
         if (legends[1]) legends[1].lastChild.textContent = t("nightSky.dark");
       }
+      if (key === "coralBleaching") {
+        const label = card.querySelector(".land-label");
+        const share = card.querySelector(".land-share");
+        const legends = card.querySelectorAll(".land-legend span");
+        if (label) label.textContent = t("coralBleaching.label");
+        if (share) share.setAttribute("aria-label", t("coralBleaching.aria"));
+        if (legends[0] && legends[0].lastChild) legends[0].lastChild.textContent = t("coralBleaching.stressed");
+        if (legends[1] && legends[1].lastChild) legends[1].lastChild.textContent = t("coralBleaching.stable");
+      }
+      if (key === "extinctSpecies") {
+        const list = card.querySelector(".extinct-list");
+        if (list) list.setAttribute("aria-label", t("extinctSpecies.aria"));
+        card.querySelectorAll("[data-extinct-row]").forEach(function (row) {
+          const g = row.getAttribute("data-extinct-row");
+          const name = row.querySelector(".extinct-name");
+          if (name) name.textContent = t("extinctSpecies.group." + g);
+        });
+      }
+      if (key === "livingLongLived") {
+        const list = card.querySelector(".longlived-list");
+        if (list) list.setAttribute("aria-label", t("livingLongLived.aria"));
+        const D = (window.LIVING_LONG_LIVED_DATA && window.LIVING_LONG_LIVED_DATA.organisms) || [];
+        const ru = (window.PlanetMini && window.PlanetMini.i18n && window.PlanetMini.i18n.getLang() === "ru");
+        D.forEach(function (o) {
+          const name = card.querySelector('[data-longlived-name="' + o.key + '"]');
+          const sub = card.querySelector('[data-longlived-sub="' + o.key + '"]');
+          if (name) name.textContent = ru ? (o.nameRu || o.name) : o.name;
+          if (sub) sub.textContent = (ru ? (o.typeRu || o.type) : o.type) + " · " + (ru ? (o.locationRu || o.location) : o.location);
+        });
+        applyLongLivedImages(card);
+      }
     });
   }
+
+  // ---- long-lived avatar images (user-uploaded, persisted in localStorage) ----
+  const IMG_KEY = "planet-cards-longlived-images";
+  function getLongLivedImages() { try { return JSON.parse(localStorage.getItem(IMG_KEY) || "{}"); } catch (_) { return {}; } }
+  function setLongLivedImage(key, url) {
+    const m = getLongLivedImages();
+    if (url) m[key] = url; else delete m[key];
+    try { localStorage.setItem(IMG_KEY, JSON.stringify(m)); } catch (_) {}
+  }
+  function defaultLongLivedImage(key) {
+    const D = (window.LIVING_LONG_LIVED_DATA && window.LIVING_LONG_LIVED_DATA.organisms) || [];
+    const o = D.find(function (x) { return x.key === key; });
+    return (o && o.image) || "";
+  }
+  function applyLongLivedImages(root) {
+    const m = getLongLivedImages();
+    (root || document).querySelectorAll("[data-longlived-img]").forEach(function (img) {
+      const k = img.getAttribute("data-longlived-img");
+      const src = m[k] || defaultLongLivedImage(k);
+      if (src) { img.src = src; img.hidden = false; if (img.parentElement) img.parentElement.classList.add("has-img"); }
+      else { img.removeAttribute("src"); img.hidden = true; if (img.parentElement) img.parentElement.classList.remove("has-img"); }
+    });
+  }
+
+  window.PlanetMini = window.PlanetMini || {};
+  window.PlanetMini.longLivedImages = { get: getLongLivedImages, set: setLongLivedImage, apply: applyLongLivedImages };
 
   window.PlanetMini = window.PlanetMini || {};
   window.PlanetMini.cardContent = {
@@ -120,6 +235,8 @@
     mount(root, setKey) {
       const list = sets[setKey] || sets[defaultSet];
       root.innerHTML = list.map(cardMarkup).join("");
+      updateLang(root);
+      applyLongLivedImages(root);
     },
     updateLang
   };

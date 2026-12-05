@@ -3,8 +3,6 @@
 
   // Combined settings: cards settings + globe ("layers") settings + mix + language.
   const STORAGE_KEY = "planet-combined-settings";
-  // bump to one-time re-apply updated defaults over a stale saved snapshot
-  const SETTINGS_VERSION = 2;
   // carry-over key from the globe-only project (read once, never written)
   const GLOBE_LEGACY_KEY = "planet-mini-globe-settings";
   // carry-over key from the cards-only project (read once, never written)
@@ -15,34 +13,34 @@
     // cards
     showCodes: false,
     autoZoom: true,
-    showConnections: true,
-    connColor: "gold",
+    showConnections: false,
+    connColor: "white",
     lang: "en",
     screen: "ecology",
     // mix (combined)
-    mixGlobe: true,      // show globe in Ecology/Economy
-    globeZoom: 155,      // % (globe mode)
-    mixGlobeZoom: 165,   // % (mix mode)
+    mixGlobe: false,     // show globe in Ecology/Economy
+    globeZoom: 100,      // % (globe mode)
+    mixGlobeZoom: 100,   // % (mix mode)
     // globe
     theme: "blue-marble",
-    atmosphere: 73,
+    atmosphere: 67,
     density: 100,
-    hue: 43,
+    hue: 46,
     forest: 95,
-    forestHue: 96,
+    forestHue: 109,
     extinctions: true,       // globe mode
     civilizations: true,     // globe mode
-    extinctionsMix: false,   // mix mode
-    civilizationsMix: false, // mix mode
-    citySize: 50,            // %
-    landHue: -3,             // degrees
-    autoRotateSpeed: 0.3,    // 0..2; 1 = very slow, 2 = slow; 0 = off
-    captionOffsetGlobe: 2,   // px; caption height in globe mode
-    captionOffsetMix: -112,  // px; caption height in mix mode
+    extinctionsMix: true,    // mix mode
+    civilizationsMix: true,  // mix mode
+    citySize: 100,           // %
+    landHue: 0,              // degrees
+    autoRotateSpeed: 0,      // 0..2; 1 = very slow, 2 = slow; 0 = off
+    captionOffsetGlobe: 0,   // px; caption height in globe mode
+    captionOffsetMix: 0,     // px; caption height in mix mode
     listCeiling: 0,          // px; raise the list "ceiling" in globe mode (0 = default ~equator)
-    listPushUp: false,       // newly added list items push earlier ones up
-    extinctionCross: false,
-    extinctionHoldSeconds: 4,
+    listPushUp: true,        // newly added list items push earlier ones up
+    extinctionCross: true,
+    extinctionHoldSeconds: 6,
     meteorSpeed: 35,
     meteorTrail: 35,
     meteorWave: 35,
@@ -77,7 +75,7 @@
     const $ = id => document.getElementById(id);
 
     const panel = $("settingsPanel");
-    // NOTE: no on-screen settings button; panel opens only with Shift+S.
+    const settingsButton = $("settingsButton");
 
     let state = { ...DEFAULTS };
 
@@ -108,18 +106,6 @@
       });
     });
 
-    // one-time migration: a saved snapshot without the current `version` must not
-    // re-enable options that are disabled by default in this build.
-    const storedVersion = (stored && typeof stored === "object") ? stored.version : null;
-    if (storedVersion !== SETTINGS_VERSION) {
-      ["extinctionsMix", "civilizationsMix", "extinctionCross", "listPushUp"].forEach(k => { state[k] = DEFAULTS[k]; });
-      state.extinctions = DEFAULTS.extinctions;
-      state.civilizations = DEFAULTS.civilizations;
-      state.showConnections = DEFAULTS.showConnections;
-      state.connColor = DEFAULTS.connColor;
-      state.extinctionHoldSeconds = DEFAULTS.extinctionHoldSeconds;
-    }
-
     // populate theme options (single source of truth: modules/themes.js), per language
     const themeSelect = $("themeSelect");
     function populateThemes() {
@@ -140,7 +126,7 @@
     populateThemes();
 
     function persist() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, version: SETTINGS_VERSION })); } catch (_) { /* localStorage may be unavailable */ }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) { /* localStorage may be unavailable */ }
     }
 
     function apply(save) {
@@ -312,12 +298,18 @@
     const resetButton = $("settingsReset");
     if (resetButton) resetButton.addEventListener("click", () => { state = { ...DEFAULTS }; apply(true); populateThemes(); });
 
-    // panel open/close. No on-screen button: Shift+S toggles, Escape / outside-click close.
-    if (panel) {
+    // panel open/close (cards-style button)
+    if (settingsButton && panel) {
+      settingsButton.addEventListener("click", () => {
+        const open = panel.hidden;
+        panel.hidden = !open;
+        settingsButton.setAttribute("aria-expanded", String(open));
+      });
       document.addEventListener("click", (e) => {
         if (panel.hidden) return;
-        if (panel.contains(e.target)) return;
+        if (panel.contains(e.target) || settingsButton.contains(e.target)) return;
         panel.hidden = true;
+        settingsButton.setAttribute("aria-expanded", "false");
       });
     }
     // Shift+S toggles panel (carried over from the globe project)
@@ -331,12 +323,15 @@
         );
         if (typing) return;
         event.preventDefault();
-        panel.hidden = !panel.hidden;
+        const open = panel.hidden;
+        panel.hidden = !open;
+        settingsButton.setAttribute("aria-expanded", String(open));
         return;
       }
       if (event.key === "Escape" && !panel.hidden) {
         event.preventDefault();
         panel.hidden = true;
+        settingsButton.setAttribute("aria-expanded", "false");
       }
     });
 

@@ -259,6 +259,9 @@
       getYear: function () { return year; },
       getState: function () { return { year: year, zoomed: zoomed, range: range() }; },
       setAutoZoom: function (value) { autoZoom = !!value; },
+      // auto-zoom support (parity with cards-only experiment; used for economy screen + auto-zoom for economy)
+      setZoomed: function (value) { animateZoom(!!value); },
+      isZoomed: function () { return zoomed; },
       getAutoZoom: function () { return autoZoom; },
       subscribe: function (fn) { if (typeof fn === "function") subscribers.push(fn); },
       refreshLang: function () {

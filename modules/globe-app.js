@@ -140,10 +140,11 @@
       data: window.CITY_DATA
     });
 
+    const savedExt = window.PlanetExtinctions.readSavedExtinctions ? window.PlanetExtinctions.readSavedExtinctions() : null;
     state.extinctions = window.PlanetExtinctions.create({
       container: $("extinctionsPanel"),
-      // read-only source: data/extinctions.js (edited only by the separate local admin project, which writes files)
-      data: window.EXTINCTION_DATA
+      // saved user edits (localStorage, admin) take precedence over data/extinctions.js
+      data: Array.isArray(savedExt) ? savedExt : window.EXTINCTION_DATA
     });
 
     state.civilizations = window.PlanetCivilizations.create({

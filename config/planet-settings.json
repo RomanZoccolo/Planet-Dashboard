@@ -1,9 +1,9 @@
 {
-  "atmosphere": 73,
+  "atmosphere": 67,
   "density": 100,
-  "hue": 43,
+  "hue": 46,
   "forest": 95,
-  "forestHue": 96,
+  "forestHue": 109,
   "theme": "blue-marble",
   "meteorSpeed": 35,
   "meteorTrail": 35,

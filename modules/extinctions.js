@@ -23,6 +23,7 @@
   function create(options) {
     const container = options.container;
     let data = (Array.isArray(options.data) ? options.data : (window.EXTINCTION_DATA || [])).slice().sort((a,b)=>a.year-b.year);
+    const STORAGE_KEY_EXT = "planet-mini-globe-extinctions";
     let enabled = options.enabled !== false;
     let holdSeconds = clampHoldSeconds(
       options.holdSeconds !== undefined ? options.holdSeconds : DEFAULT_HOLD_SECONDS
@@ -184,7 +185,7 @@
       syncCross();
     }
 
-    // replace list (read-only source swap; nothing in this project persists it)
+    // replace list (e.g. user-edited in admin)
     function setData(newData) {
       data = (Array.isArray(newData) ? newData : []).filter(valid).slice().sort((a,b)=>a.year-b.year);
       clearAll();
@@ -215,7 +216,10 @@
 
   window.PlanetExtinctions = {
     create,
-    // read-only data source; nothing in this project writes extinction lists
+    STORAGE_KEY_EXT: "planet-mini-globe-extinctions",
+    readSavedExtinctions() { try { const v=localStorage.getItem("planet-mini-globe-extinctions"); return v===null?null:JSON.parse(v); } catch(_){ return null; } },
+    writeSavedExtinctions(arr) { try { localStorage.setItem("planet-mini-globe-extinctions", JSON.stringify(arr)); } catch(_){} },
+    clearSavedExtinctions() { try { localStorage.removeItem("planet-mini-globe-extinctions"); } catch(_){} },
     MAX_ITEMS,
     MIN_EXTINCTION_YEAR,
     DEFAULT_HOLD_SECONDS,

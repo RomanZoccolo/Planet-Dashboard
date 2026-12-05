@@ -166,6 +166,38 @@
     shapes.push(markerFor(state.year, state.range, box));
     return shapes.join("");
   }
+  // Biology: wild mammal biomass — keep method/source segment boundary + approximate parts.
+  function wildMammalBiomassChart(state, box) {
+    const D = window.WILD_MAMMAL_BIOMASS_DATA || {};
+    const rows = rowsInRange(D.series || [], state.range);
+    if (!rows.length) return markerFor(state.year, state.range, box);
+    const domain = paddedDomain(rows.map(function (row) { return row.value; }), 0);
+    const bySegment = [];
+    rows.forEach(function (row) {
+      const seg = row.segment || "default";
+      let current = bySegment[bySegment.length - 1];
+      if (!current || current.key !== seg) { current = { key: seg, rows: [] }; bySegment.push(current); }
+      current.rows.push(row);
+    });
+    const shapes = [];
+    bySegment.forEach(function (seg) {
+      const parts = [];
+      seg.rows.forEach(function (row) {
+        const key = row.approximate ? "approx" : "solid";
+        let current = parts[parts.length - 1];
+        if (!current || current.key !== key) { current = { key: key, rows: [] }; parts.push(current); }
+        current.rows.push(row);
+      });
+      parts.forEach(function (part, i) {
+        const drawRows = (i > 0 && parts[i - 1].rows.length) ? parts[i - 1].rows.slice(-1).concat(part.rows) : part.rows;
+        const cls = part.key === "approx" ? "proxy-line" : "series-line";
+        shapes.push('<path class="' + cls + '" d="' + pathFor(drawRows, function (row) { return row.value; }, domain, state.range, box) + '"></path>');
+      });
+    });
+    shapes.push(markerFor(state.year, state.range, box));
+    return shapes.join("");
+  }
+
   function energyStacked(state, box) {
     const E = window.ENERGY_DATA;
     if (!E || !E.series || !E.series.length) return markerFor(state.year, state.range, box);
@@ -340,6 +372,10 @@
       else if (host.dataset.cardChart === "seaLevel") shapes = chemistry(seaLevelRows(), state, box);
       else if (host.dataset.cardChart === "iceArea") shapes = chemistry(iceAreaRows(), state, box);
       else if (host.dataset.cardChart === "energyBySource") shapes = energyStacked(state, box);
+      else if (host.dataset.cardChart === "extinctionRate") shapes = chemistry((window.EXTINCTION_RATE_DATA && window.EXTINCTION_RATE_DATA.series) || [], state, box);
+      else if (host.dataset.cardChart === "megafaunaAbundance") shapes = chemistry((window.MEGAFAUNA_ABUNDANCE_DATA && window.MEGAFAUNA_ABUNDANCE_DATA.series) || [], state, box);
+      else if (host.dataset.cardChart === "wildMammalBiomass") shapes = wildMammalBiomassChart(state, box);
+      else if (host.dataset.cardChart === "marineFoodWeb") shapes = chemistry((window.MARINE_FOOD_WEB_DATA && window.MARINE_FOOD_WEB_DATA.series) || [], state, box);
       host.innerHTML = '<svg viewBox="0 0 ' + box.width + ' ' + box.height + '" preserveAspectRatio="none" aria-hidden="true" style="overflow:hidden">' + shapes + '</svg>';
       if (host.dataset.cardChart === "energyBySource") { renderEnergyLegend(host); wireEnergyHover(host); }
     },

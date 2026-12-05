@@ -1,25 +1,33 @@
 # Planet · combined dashboard + globe
 
+> **Сборка `Planet-combined-new-features`.** Создана как отдельная папка-копия `Planet-combined` с интегрированными новинками из `Planet-cards-only-experiment`. Исходные папки `Planet-combined` и `Planet-cards-only-experiment` не изменены.
+>
+> **Интегрированные новинки:**
+> 1. **Раздел «Биология» / Biology** (`biology`) — третий набор карточек перед «Глобус». Карточки: `coralBleaching`, `extinctSpecies`, `extinctionRate`, `megafaunaAbundance`, `wildMammalBiomass`, `legacyVegetation`, `livingLongLived`. Данные: `data/coral-bleaching.js`, `data/extinct-species.js`, `data/extinction-rate.js`, `data/megafauna-abundance.js`, `data/wild-mammal-biomass.js`, `data/legacy-vegetation.js`, `data/living-longlived.js`. Полные источники — кнопка `i` на карточках.
+> 2. **Загрузка аватарок в настройках** — в панели настроек (⚙) раздел «Аватарки / Avatars (living long-lived)»: для каждого организма карточки `livingLongLived` можно загрузить `image/*`, превью, очистить; сохраняется в `localStorage` (`planet-cards-longlived-images`), пусто — встроенное изображение `assets/longlived/`.
+> 3. **Автозум для экономики** — при переходе в режим «Экономика / Economy», если включён «Автозум на 1850 / auto-zoom», общий таймлайн плавно масштабируется к 1850–2026. Общий таймлайн API получил `setZoomed(value)` / `isZoomed()`.
+
 Новый объединённый проект, собранный из двух экспериментов на столе:
 
 - `Planet-cards-only-experiment` — мини-дашборд «приборная панель» (карточки экологии/экономики, двуязычие, таймлайн);
 - `Planet-globe-module-experiment` — мини-глобус планеты (глобус, города, вымершие виды, цивилизационные вехи, метеориты, темы, слои/настройки).
 
-Самостоятельный статический проект: открой `index.html` в браузере, без сборки и сетевых зависимостей. Данные — обычные локальные скрипты; ассеты глобуса встроены в `data/assets.js` (base64) + папка `assets/`. Настройки сохраняются в `localStorage` (`planet-combined-settings`), редактируемый список вех — `planet-mini-globe-civilizations`; при первом запуске подхватываются настройки исходных проектов; `config/planet-settings.json` задаёт стартовые значения глобуса; `config/i18n-overrides.json` — read-only переопределения текстов поверх встроенного словаря. Этот проект **ничего не пишет** на диск и читает конфиг только для чтения.
+Самостоятельный статический проект: открой `index.html` в браузере, без сборки и сетевых зависимостей. Данные — обычные локальные скрипты; ассеты глобуса встроены в `data/assets.js` (base64) + папка `assets/`. Настройки сохраняются в `localStorage` (`planet-combined-settings`), редактируемый список вех — `planet-mini-globe-civilizations`; при первом запуске подхватываются настройки исходных проектов; `config/planet-settings.json` задаёт стартовые значения глобуса.
 
 ## Объединённый интерфейс
 
-Сверху **три режима**:
+Сверху **четыре режима**:
 
 - **Экология / Ecology** — набор из 12 карточек (`ecology`);
 - **Экономика / Economy** — карточка «Энергия по источникам / Energy use by source» (`economy`);
+- **Биология / Biology** — набор «Биология» (`biology`);
 - **Глобус / Globe** — глобус из `Planet-globe-module-experiment` (`globe`).
 
 Общий **таймлайн** для всех режимов (12 000 до н.э. — 2026, линейный масштаб, автозум на 1850, воспроизведение). К временной шкале перенесены «удачные черточки-отметки» из глобусного проекта: полный диапазон — **10k · 7.5k · 5k · 2.5k · 1 BCE · 1000 · 2026** (подписи в текущем языке; `2.5k`/`2,5k` и т.п.), в режиме 1850–2026 — `1850 · 1900 · 1950 · 2000 · 2026`.
 
 ## Объединённые настройки
 
-Одна панель настроек, вызывается **только `Shift+S`** (кнопки нет; `Esc`/клик снаружи закрывает):
+Одна панель настроек (⚙, `Shift+S`):
 
 - **язык** (English / Русский);
 - карточки: автозум на 1850, линии связей при info, цвет линий, коды карточек;
@@ -43,32 +51,11 @@
 ## Структура
 
 - `index.html`, `styles.css`
-- `modules/i18n.js`, `modules/i18n-extra.js` — двуязычный словарь; `modules/i18n-overrides.js` — read-only переопределения из `config/i18n-overrides.json`;
+- `modules/i18n.js`, `modules/i18n-extra.js` — двуязычный словарь;
 - `modules/app.js` — режимы, объединённые настройки, общий таймлайн, редактор вех;
 - `modules/settings.js` — объединённая панель настроек;
 - `modules/timeline.js` — общий таймлайн + черточки;
 - карточки: `modules/cards.js`, `modules/card-content.js`, `modules/charts.js`, `modules/energy-reconstruction.js`;
 - глобус: `modules/globe.js`, `modules/cities.js`, `modules/extinctions.js`, `modules/civilizations.js`, `modules/meteors.js`, `modules/themes.js`, `modules/util.js`, `modules/globe-app.js`;
 - данные: `data/series.js`, `data/environmental.js`, `data/land.js`, `data/night-sky.js`, `data/energy.js`, `data/population-regions.js`, `data/assets.js`, `data/sea-level.js`, `data/cities.js`, `data/extinctions.js`, `data/civilizations.js`, `data/meteors.js`;
-- `assets/`, `config/planet-settings.json`, `config/i18n-overrides.json`.
-
-## Админка (отдельный локальный проект)
-
-**В этом публичном проекте админки нет.** Публичный проект только **читает** файлы настройки
-(`config/*.json`, `data/*`) и ничего не пишет на диск; правки содержимого не выполняются.
-
-Админка вынесена в **отдельный локальный проект на этом компьютере** (другая папка,
-по умолчанию `../Planet Dashboard Admin`, **не** подключённый к публичному GitHub-репозиторию).
-Он читает словари/данные этого проекта и **сохраняет**:
-
-- `config/i18n-overrides.json` — переопределения текстов `{ "en": {...}, "ru": {...} }`;
-- `config/planet-settings.json` — стартовые значения глобуса;
-- `data/civilizations.js`, `data/extinctions.js` — списки вех и вымерших видов.
-
-Публичный проект подхватывает изменения при перезагрузке. Правки пользователя в самой панели
-настроек (`Shift+S`, `localStorage`) остаются и имеют приоритет над файлами для этого браузера.
-
-> Раньше админка сохраняла переопределения в `localStorage` (`planet-combined-i18n-overrides`),
-> `planet-mini-globe-civilizations`, `planet-mini-globe-extinctions` в браузере. Теперь публичный
-> проект эти ключи не использует и не пишет их для админки; источник правды — файлы.
-
+- `assets/`, `config/planet-settings.json`.

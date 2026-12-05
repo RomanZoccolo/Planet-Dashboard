@@ -5,7 +5,7 @@
   const cardsRoot = document.getElementById("cardGrid");
   const stage = document.getElementById("stage");
 
-  const SCREENS = ["ecology", "economy", "globe"];
+  const SCREENS = ["ecology", "economy", "biology", "globe"];
   let currentScreen = "ecology";
   let mixGlobe = false;
   // per-mode zoom (1.1)
@@ -27,21 +27,29 @@
   const screenButtons = Array.from(document.querySelectorAll(".screen-tab"));
   function setScreen(name) {
     if (SCREENS.indexOf(name) === -1) name = "ecology";
+    const prev = currentScreen;
     currentScreen = name;
     screenButtons.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.screen === name)));
     if (cardsRoot) cardsRoot.dataset.screen = name === "globe" ? currentCardScreenFallback() : name;
     applyStageMode();
-    // cards only remount for ecology/economy
+    // cards remount for ecology/economy/biology
     if (name !== "globe" && updateCards.setScreen) updateCards.setScreen(name);
     if (updateCards.refreshLang) { /* noop */ }
     saveScreen();
+    // auto-zoom for economy: when entering Economy, zoom timeline to 1850 if auto-zoom enabled
+    if (name === "economy" && prev !== "economy" &&
+        typeof timelineApi !== "undefined" && timelineApi && timelineApi.setZoomed &&
+        (!timelineApi.getAutoZoom || timelineApi.getAutoZoom())) {
+      timelineApi.setZoomed(true);
+    }
     // globe re-render after layout change
     requestAnimationFrame(() => { if (globeApp.refresh) globeApp.refresh(); });
   }
   function saveScreen() { try { settings.set("screen", currentScreen); } catch (_) {} }
   function currentCardScreenFallback() {
     const cur = cardsRoot && cardsRoot.dataset.screen;
-    return cur === "economy" ? "economy" : "ecology";
+    if (cur === "economy" || cur === "biology") return cur;
+    return "ecology";
   }
   screenButtons.forEach(btn => btn.addEventListener("click", () => setScreen(btn.dataset.screen)));
 
@@ -218,8 +226,60 @@
   const initialScreen = SCREENS.indexOf(s.screen) !== -1 ? s.screen : (pendingSettingsScreen || "ecology");
   setScreen(initialScreen);
 
-  window.PlanetMini.refreshCards = function () { if (updateCards.refreshLang) updateCards.refreshLang(); if (timelineApi.refreshLang) timelineApi.refreshLang(); };
+  window.PlanetMini.refreshCards = function () { if (updateCards.refreshLang) updateCards.refreshLang(); if (timelineApi.refreshLang) timelineApi.refreshLang(); renderAvatarUpload(); };
   // re-apply language-sensitive views once i18n is set
   if (updateCards.refreshLang) updateCards.refreshLang();
   if (timelineApi.refreshLang) timelineApi.refreshLang();
+
+  // ---- avatar upload in settings (long-lived organisms) ----
+  const avatarHost = document.getElementById("avatarUpload");
+  const PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+  function renderAvatarUpload() {
+    if (!avatarHost) return;
+    const LL = window.PlanetMini.longLivedImages;
+    const D = (window.LIVING_LONG_LIVED_DATA && window.LIVING_LONG_LIVED_DATA.organisms) || [];
+    const imgs = (LL && LL.get()) || {};
+    const ru = i18n && i18n.getLang() === "ru";
+    const clearLabel = i18n ? i18n.t("setting.avatar.clear") : "Clear";
+    avatarHost.innerHTML = D.map(function (o) {
+      const name = ru ? (o.nameRu || o.name) : o.name;
+      const src = imgs[o.key] || o.image || "";
+      const safeName = String(name).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      const safeSrc = src ? String(src).replace(/&/g, "&amp;").replace(/"/g, "&quot;") : PLACEHOLDER;
+      return '<div class="avatar-row" data-avatar-row="' + o.key + '">' +
+        '<img class="avatar-preview" data-avatar-preview="' + o.key + '" src="' + safeSrc + '" alt="">' +
+        '<div class="avatar-meta"><div class="avatar-name">' + safeName + '</div><div class="avatar-key">' + o.key + '</div></div>' +
+        '<div class="avatar-actions">' +
+          '<input type="file" accept="image/*" data-avatar-file="' + o.key + '">' +
+          '<button type="button" class="avatar-clear" data-avatar-clear="' + o.key + '">' + clearLabel + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+    avatarHost.querySelectorAll("[data-avatar-file]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        const key = inp.getAttribute("data-avatar-file");
+        const file = inp.files && inp.files[0];
+        if (!file || !window.PlanetMini.longLivedImages) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          window.PlanetMini.longLivedImages.set(key, String(reader.result || ""));
+          if (window.PlanetMini.longLivedImages.apply) window.PlanetMini.longLivedImages.apply(cardsRoot || document);
+          renderAvatarUpload();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+    avatarHost.querySelectorAll("[data-avatar-clear]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const key = btn.getAttribute("data-avatar-clear");
+        if (window.PlanetMini.longLivedImages) {
+          window.PlanetMini.longLivedImages.set(key, "");
+          if (window.PlanetMini.longLivedImages.apply) window.PlanetMini.longLivedImages.apply(cardsRoot || document);
+        }
+        renderAvatarUpload();
+      });
+    });
+  }
+  if (i18n && i18n.onChange) i18n.onChange(renderAvatarUpload);
+  renderAvatarUpload();
 })();
