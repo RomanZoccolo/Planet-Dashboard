@@ -217,6 +217,16 @@
   document.body.dataset.connColor = s.connColor === "gold" ? "gold" : "white";
   window.PlanetMini.showConnections = !!s.showConnections;
   mixGlobe = !!s.mixGlobe;
+  globeModeZoom = (Number(s.globeZoom) || 100) / 100;
+  mixZoom = (Number(s.mixGlobeZoom) || 100) / 100;
+  captionOffsetGlobe = Number(s.captionOffsetGlobe) || 0;
+  captionOffsetMix = Number(s.captionOffsetMix) || 0;
+  extGlobe = !!s.extinctions;
+  extMix = !!s.extinctionsMix;
+  civGlobe = !!s.civilizations;
+  civMix = !!s.civilizationsMix;
+  document.body.classList.toggle("list-push-up", !!s.listPushUp);
+  document.body.style.setProperty("--list-max-height", "calc(100% + " + (Number(s.listCeiling) || 0) + "px)");
 
   // language
   const initialLang = s.lang === "ru" ? "ru" : "en";

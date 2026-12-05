@@ -209,7 +209,6 @@
       if (options.onAutoZoom) options.onAutoZoom(state.autoZoom);
       if (options.onConnections) options.onConnections(state.showConnections);
       if (options.onConnColor) options.onConnColor(state.connColor);
-      if (options.onMixGlobe) options.onMixGlobe(state.mixGlobe);
       if (options.onGlobeZoom) options.onGlobeZoom(state.globeZoom / 100);
       if (options.onMixGlobeZoom) options.onMixGlobeZoom(state.mixGlobeZoom / 100);
       if (options.onCitySize) options.onCitySize(state.citySize / 100);
@@ -236,6 +235,7 @@
       if (options.onMeteorTrail) options.onMeteorTrail(state.meteorTrail / 100);
       if (options.onMeteorWave) options.onMeteorWave(state.meteorWave / 100);
       if (options.onMeteorMinScale) options.onMeteorMinScale(state.meteorMinScale);
+      if (options.onMixGlobe) options.onMixGlobe(state.mixGlobe);
 
       if (save) persist();
     }
