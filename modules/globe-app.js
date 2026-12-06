@@ -16,6 +16,7 @@
     extinctions: null,
     civilizations: null,
     meteors: null,
+    lists: null,
     ready: false,
     currentScreen: "ecology",
     autoRotate: 0,        // 0 = off, (0..2]; 1 = very slow, 2 = slow
@@ -62,7 +63,12 @@
     citiesEl.title = t("globe.populationSum.title") + " " + util.populationText(stats.population);
   }
 
+  let selectedCity = null;
+  let selectedKind = null; // "city" | "ice" | null
+
   function hidePopover() {
+    selectedCity = null;
+    selectedKind = null;
     const pop = $("globePopover");
     if (pop) pop.hidden = true;
   }
@@ -74,13 +80,12 @@
     $("globePopover").hidden = false;
   }
 
-  function showCityPopover(dot) {
-    const city = dot.city;
+  function renderCityPopover(city, population) {
     const modern = city.m !== null && state.currentYear >= city.m;
     const source = modern ? t("globe.source.un") : t("globe.source.reba");
     const lastYear = city.s[city.s.length - 1][0];
     const extrapolated = state.currentYear > lastYear;
-    const value = util.populationText(dot.population);
+    const value = util.populationText(population);
     showPopover(
       city.n,
       extrapolated
@@ -90,7 +95,13 @@
     );
   }
 
-  function showIcePopover() {
+  function showCityPopover(dot) {
+    selectedKind = "city";
+    selectedCity = dot.city;
+    renderCityPopover(dot.city, dot.population);
+  }
+
+  function renderIcePopover() {
     const ice = state.globe.getIce();
     const sea = state.globe.getSeaLevel();
     const slice = ice
@@ -105,9 +116,40 @@
     );
   }
 
+  function showIcePopover() {
+    selectedKind = "ice";
+    selectedCity = null;
+    renderIcePopover();
+  }
+
+  function refreshPopover() {
+    const pop = $("globePopover");
+    if (!pop || pop.hidden) return;
+    if (selectedKind === "ice") {
+      renderIcePopover();
+      return;
+    }
+    if (selectedKind === "city" && selectedCity) {
+      const visible = state.cities.getVisible ? state.cities.getVisible() : [];
+      const dot = visible.find(d => d.city === selectedCity);
+      if (dot) {
+        renderCityPopover(selectedCity, dot.population);
+      } else {
+        // City is outside the visible range for this year.
+        const firstYear = selectedCity.s[0] ? selectedCity.s[0][0] : null;
+        const last = selectedCity.s[selectedCity.s.length - 1];
+        if (firstYear !== null && state.currentYear < firstYear) {
+          hidePopover();
+        } else if (last) {
+          // Past the last data point / fade-out window: keep the card with the last known value.
+          renderCityPopover(selectedCity, last[1]);
+        }
+      }
+    }
+  }
+
   function update(year) {
     if (!state.globe) return;
-    if (state.lastRenderedYear !== null && state.lastRenderedYear !== year) hidePopover();
     state.lastRenderedYear = year;
     state.currentYear = year;
 
@@ -115,7 +157,11 @@
     state.cities.draw(year);
     state.extinctions.draw(year);
     state.civilizations.draw(year);
-    // meteors are temporarily disabled (as in the source globe project)
+    if (state.lists) state.lists.render(year);
+
+    // Keep the selected card open during playback; refresh its values for the new year.
+    refreshPopover();
+
     updateCaption();
   }
 
@@ -163,6 +209,11 @@
     state.meteors.clear();
     const meteorCanvas = $("meteorCanvas");
     if (meteorCanvas) meteorCanvas.style.display = "none";
+
+    state.lists = window.PlanetGlobeLists.create({
+      longlivedContainer: $("longlivedPanel"),
+      historyContainer: $("historyPanel")
+    });
 
     // popover + drag interactions
     const popoverClose = $("popoverClose");

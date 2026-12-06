@@ -9,6 +9,7 @@
       "footer.right": "Combined dashboard + globe build",
 
       "screen.globe": "Globe",
+      "screen.pollution": "Pollution",
 
       "setting.sectionCards": "Cards",
       "setting.sectionMix": "Mix with globe",
@@ -16,7 +17,7 @@
       "setting.mode.mix": "(mix)",
       "setting.sectionGlobe": "Globe",
       "setting.sectionMeteors": "Meteors",
-      "setting.mixGlobe": "Show globe in Ecology, Economy and Biology (mix)",
+      "setting.mixGlobe": "Show globe in Ecology, Economy, Biology and Pollution (mix)",
       "setting.mixGlobe.hint": "Globe takes ~1/5 of the screen on the right; enlarged it covers cards on the left and goes off-screen right.",
       "setting.theme": "Globe theme",
       "setting.theme.aria": "Visual theme of the planet",
@@ -131,6 +132,7 @@
       "footer.right": "Объединённая сборка: дашборд + глобус",
 
       "screen.globe": "Глобус",
+      "screen.pollution": "Загрязнение",
 
       "setting.sectionCards": "Карточки",
       "setting.sectionMix": "Режим mix с глобусом",
@@ -138,7 +140,7 @@
       "setting.mode.mix": "(mix)",
       "setting.sectionGlobe": "Глобус",
       "setting.sectionMeteors": "Метеориты",
-      "setting.mixGlobe": "Показывать глобус в режимах «Экология», «Экономика» и «Биология» (mix)",
+      "setting.mixGlobe": "Показывать глобус в режимах «Экология», «Экономика», «Биология» и «Загрязнение» (mix)",
       "setting.mixGlobe.hint": "Глобусу выделяется ~1/5 экрана справа; при увеличении он перекрывает карточки слева и уходит за правый край.",
       "setting.theme": "Тема глобуса",
       "setting.theme.aria": "Визуальная тема самой планеты",

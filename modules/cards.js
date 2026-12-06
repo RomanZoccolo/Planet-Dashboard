@@ -212,6 +212,7 @@
     // ---- Biology section ----
     renderCoralBleaching(readCard(root, "coralBleaching"), year);
     renderExtinctSpecies(readCard(root, "extinctSpecies"), year);
+    renderMicroplasticRemoteSites(readCard(root, "microplasticRemoteSites"), year);
     renderLivingLongLived(readCard(root, "livingLongLived"), year);
 
     const extinctionRate = latestAtOrBefore((window.EXTINCTION_RATE_DATA && window.EXTINCTION_RATE_DATA.series) || [], year);
@@ -270,6 +271,98 @@
     } else {
       setReading(readCard(root, "iceArea"), "—", t("meta.noData"));
     }
+
+    // ---- Pollution section ----
+    const P = window.POLLUTION_DATA || {};
+    const lead = latestAtOrBefore(P.leadIcePgG || [], year);
+    if (lead) {
+      const ru = lang() === "ru";
+      const meta = observationYear(lead.year) + " · " + (lead.source || "ice core") + (ru ? " · свинец в ледяном керне Гренландии" : " · lead in Greenland ice core");
+      setReading(readCard(root, "leadPollution"), nf({ maximumFractionDigits: 1 }).format(lead.value) + (ru ? " пг/г" : " pg/g"), meta, lead.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "leadPollution"), "—", t("meta.noData"));
+    }
+
+    const so2 = latestAtOrBefore(P.so2EmissionsMt || [], year);
+    if (so2) {
+      const ru = lang() === "ru";
+      const meta = observationYear(so2.year) + " · " + (so2.source || "CEDS") + (ru ? " · глобальные выбросы SO₂" : " · global SO₂ emissions");
+      setReading(readCard(root, "so2Emissions"), nf({ maximumFractionDigits: 0 }).format(so2.value) + (ru ? " Мт/год" : " Mt/yr"), meta, so2.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "so2Emissions"), "—", t("meta.noData"));
+    }
+
+    const bc = latestAtOrBefore(P.blackCarbonIceNgG || [], year);
+    if (bc) {
+      const ru = lang() === "ru";
+      const meta = observationYear(bc.year) + " · " + (bc.source || "ice core") + (ru ? " · чёрный углерод в ледяном керне" : " · black carbon in ice core");
+      setReading(readCard(root, "blackCarbon"), nf({ maximumFractionDigits: 1 }).format(bc.value) + (ru ? " нг/г" : " ng/g"), meta, bc.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "blackCarbon"), "—", t("meta.noData"));
+    }
+
+    const hg = latestAtOrBefore(P.mercuryEnrichment || [], year);
+    if (hg) {
+      const ru = lang() === "ru";
+      const meta = observationYear(hg.year) + " · " + (hg.source || "UNEP/AMAP") + (ru ? " · обогащение относительно доиндустр. фона (=1)" : " · enrichment vs preindustrial baseline (=1)");
+      setReading(readCard(root, "mercuryPollution"), "×" + nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(hg.value), meta, hg.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "mercuryPollution"), "—", t("meta.noData"));
+    }
+
+    const mp = latestAtOrBefore(P.microplasticSediment || [], year);
+    if (mp) {
+      const ru = lang() === "ru";
+      const meta = observationYear(mp.year) + " · " + (mp.source || "") + (ru ? " · микропластик в донных/осадочных архивах (репрезентативно)" : " · microplastics in sediment archives (representative)");
+      setReading(readCard(root, "microplasticPollution"), nf({ maximumFractionDigits: 0 }).format(mp.value) + (ru ? " частиц/кг" : " particles/kg"), meta, mp.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "microplasticPollution"), "—", t("meta.noData"));
+    }
+
+    const rad = latestAtOrBefore(P.radiationCumulativeMt || [], year);
+    if (rad) {
+      const ru = lang() === "ru";
+      const meta = observationYear(rad.year) + " · " + (rad.source || "UNSCEAR") + (ru ? " · накопленная мощность атмосферных ядерных испытаний" : " · cumulative atmospheric nuclear test yield");
+      setReading(readCard(root, "radiationContamination"), nf({ maximumFractionDigits: 1 }).format(rad.value) + (ru ? " Мт" : " Mt"), meta, rad.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "radiationContamination"), "—", t("meta.noData"));
+    }
+
+    const nr = latestAtOrBefore(P.nutrientRunoffNrMt || [], year);
+    if (nr) {
+      const ru = lang() === "ru";
+      const meta = observationYear(nr.year) + " · " + (nr.source || "Galloway 2008") + (ru ? " · антропогенный реактивный азот (прокси стока биогенов)" : " · anthropogenic reactive nitrogen (nutrient-runoff proxy)");
+      setReading(readCard(root, "nutrientRunoff"), nf({ maximumFractionDigits: 0 }).format(nr.value) + (ru ? " Мт N/год" : " Mt N/yr"), meta, nr.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "nutrientRunoff"), "—", t("meta.noData"));
+    }
+
+    const em = latestAtOrBefore(P.estuaryMetalPbEnrichment || [], year);
+    if (em) {
+      const ru = lang() === "ru";
+      const meta = observationYear(em.year) + " · " + (em.source || "sediment cores") + (ru ? " · Pb в речных/эстуарных осадках, фон = 1" : " · Pb in river/estuarine sediments, baseline = 1");
+      setReading(readCard(root, "estuaryMetalPollution"), "×" + nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(em.value), meta, em.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "estuaryMetalPollution"), "—", t("meta.noData"));
+    }
+
+    const rse = latestAtOrBefore(P.riverSedimentErosionIndex || [], year);
+    if (rse) {
+      const ru = lang() === "ru";
+      const meta = observationYear(rse.year) + " · " + (rse.source || "Jenny 2019") + (ru ? " · эрозия почв / вынос осадка в реки, фон = 1" : " · soil erosion / sediment delivery to rivers, baseline = 1");
+      setReading(readCard(root, "riverSedimentErosion"), "×" + nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rse.value), meta, rse.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "riverSedimentErosion"), "—", t("meta.noData"));
+    }
+
+    const pop = latestAtOrBefore(P.persistentPollutantsSedimentNgG || [], year);
+    if (pop) {
+      const ru = lang() === "ru";
+      const meta = observationYear(pop.year) + " · " + (pop.source || "sediment cores") + (ru ? " · стойкие органические загрязнители в водных осадках (репрезентативно)" : " · persistent organic pollutants in aquatic sediments (representative)");
+      setReading(readCard(root, "persistentPollutants"), nf({ maximumFractionDigits: 0 }).format(pop.value) + (ru ? " нг/г" : " ng/g"), meta, pop.approximate ? "≈" : "");
+    } else {
+      setReading(readCard(root, "persistentPollutants"), "—", t("meta.noData"));
+    }
   }
 
   function renderCoralBleaching(card, year) {
@@ -319,6 +412,37 @@
       const el = card.querySelector('[data-extinct-value="' + g.key + '"]');
       if (el) el.textContent = fmt.format(valueAt(g));
     });
+  }
+
+  function renderMicroplasticRemoteSites(card, year) {
+    if (!card) return;
+    const data = (window.POLLUTION_DATA && window.POLLUTION_DATA.microplasticRemoteSites);
+    if (!data || !data.sites) { setReading(card, "—", t("meta.noData")); return; }
+    const ru = lang() === "ru";
+    const sites = data.sites.slice().sort(function (a, b) { return a.sort - b.sort; });
+    const y = year;
+    let detected = 0;
+    sites.forEach(function (s) {
+      const row = card.querySelector('[data-mp-site-row="' + s.key + '"]');
+      const valEl = card.querySelector('[data-mp-site-value="' + s.key + '"]');
+      const known = y >= s.year;
+      if (known) detected++;
+      if (valEl) {
+        if (known) {
+          const label = ru ? s.valueLabelRu : s.valueLabelEn;
+          valEl.textContent = label + " · " + s.year;
+          valEl.title = (ru ? (s.unitRu + " · " + s.year + " г.") : (s.unitEn + " · " + s.year));
+        } else {
+          valEl.textContent = "—";
+          valEl.title = ru ? ("отчёт с " + s.year + " г.") : ("reported from " + s.year);
+        }
+      }
+      if (row) row.style.opacity = known ? "" : "0.45";
+    });
+    const meta = ru
+      ? "удалённые точки обнаружения · по опубликованным измерениям · единицы различаются"
+      : "remote detection sites · reported measurements · units differ by medium";
+    setReading(card, String(detected) + " / " + String(sites.length), meta, "≈");
   }
 
   function renderLivingLongLived(card, year) {
@@ -502,6 +626,82 @@
         + '<p><span class="source-label">Важно:</span> большинство возрастов приблизительные (≈). Для клональных организмов это возраст генетической линии/корневой системы/колонии, а не отдельных стволов или полипов. Возраст Пандо обновлён по reviewed preprint eLife 2026 (~12 000–37 000 лет; прежние 80 000 лет — верхняя граница ранней модели).</p>'
         + '<p><span class="source-label">Изображения:</span> иллюстрации сгенерированы (GPT), используются как условные изображения.</p>',
         '<p><span class="source-label">Источники/справки:</span> научные публикации и обзоры по Lomatia tasmanica, Pando, Quercus palmeri (Jurupa Oak), Posidonia oceanica, Larrea tridentata (King Clone), Old Tjikko, Alerce Milenario, Armillaria ostoyae (Humongous), Methuselah, Leiopathes sp., Sarv-e Abarkuh, Jaya Sri Maha Bodhi. Оценки могут обновляться.</p>'
+      ),
+      leadPollution: section(
+        '<p>Свинец (Pb), выброшенный при выплавке руды и сжигании топлива, переносится аэрозолями на тысячи километров и оседает во льдах и торфе. Ледяные керны Гренландии фиксируют естественный фон, резкий подъём во времена античной добычи серебра и свинца (в т.ч. римской), спад после падения Рима, средневековый рост и мощный пик эпохи этилированного бензина с последующим снижением после запрета.</p>'
+        + '<p><span class="source-label">Важно:</span> ряд показан как репрезентативные опорные точки (пг/г в льду) для визуализации долгой истории; это не полный субгодовой профиль керна.</p>',
+        '<p><span class="source-label">Источник:</span> McConnell et al. (2018), <i>Lead pollution recorded in Greenland ice indicates European emissions tracked plagues, wars, and imperial expansion during antiquity</i>, PNAS. <a href="https://doi.org/10.1073/pnas.1721818115" target="_blank" rel="noopener">DOI</a>. Дополнительно: проекты ледяных кернов NGRIP/GRIP/NEEM (NOAA NCEI Paleoclimatology).</p>'
+        + '<p><span class="source-label">Примечание:</span> значения приблизительные (≈), подобраны как якоря для шкалы 12 тыс. лет.</p>'
+      ),
+      so2Emissions: section(
+        '<p>Диоксид серы (SO₂) образуется при сжигании угля и нефти и при плавке руд. В атмосфере он превращается в сульфатные аэрозоли, вызывающие кислотные дожди, смог и вред здоровью. Глобальные выбросы росли вместе с индустриализацией, а после пиков конца XX века снизились благодаря очистке топлива и дымовых газов.</p>'
+        + '<p><span class="source-label">Важно:</span> это антропогенные выбросы (Мт SO₂/год), а не природный вулканический фон, который в ледяных кернах выглядит отдельными пиками.</p>',
+        '<p><span class="source-label">Источник (1750+):</span> Community Emissions Data System (CEDS) / Hoesly et al. 2018, Smith et al.; обработка Our World in Data — <a href="https://ourworldindata.org/air-pollution" target="_blank" rel="noopener">Air pollution</a>.</p>'
+        + '<p><span class="source-label">До 1750:</span> глобального инвентаря антропогенных выбросов нет (CEDS начинается с 1750). Показаны грубые оценочные якоря порядка величины (допромышленная выплавка металлов/раннее угольное топливо), помечены как приблизительные (≈). Для контекста природной серы до 1750 см. вулканические реконструкции стратосферных инжекций серы (например, HolVol, Sigl et al. 2021, PANGAEA) — это другой показатель.</p>'
+      ),
+      blackCarbon: section(
+        '<p>Чёрный углерод (сажа) — продукт неполного сгорания биомассы и ископаемого топлива. Он затемняет снег и лёд, ускоряя таяние, и влияет на климат и здоровье. В ледяных кернах Арктики/Гренландии фон отражает пожары и климат, а резкий подъём в XIX–XX веках связан с углём и промышленностью.</p>'
+        + '<p><span class="source-label">Важно:</span> показаны репрезентативные значения (нг/г) для долгой шкалы; реальные керны имеют годовое и субгодовое разрешение.</p>',
+        '<p><span class="source-label">Источник:</span> McConnell et al. (2007), <i>20th-Century Industrial Black Carbon Emissions Altered Arctic Climate Forcing</i>, Science. <a href="https://doi.org/10.1126/science.1144856" target="_blank" rel="noopener">DOI</a>; NOAA NCEI / PANGAEA ice-core black carbon records.</p>'
+        + '<p><span class="source-label">Примечание:</span> значения приблизительные (≈).</p>'
+      ),
+      mercuryPollution: section(
+        '<p>Ртуть (Hg) — токсичный металл, который циркулирует между атмосферой, океаном и почвами. Естественный фон связан с вулканами и выветриванием, но добыча ртути и золота (амальгамация), а затем сжигание угля и промышленность многократно усилили выпадения.</p>'
+        + '<p><span class="source-label">Показатель:</span> коэффициент обогащения относительно доиндустриального фона (=1). Это удобная мера «во сколько раз выше природного уровня».</p>',
+        '<p><span class="source-label">Источники:</span> UNEP Global Mercury Assessment; AMAP Assessment 2011/2018; Streets et al. (2019), <i>Global and regional trends in mercury emissions and concentrations</i>, Atmos. Chem. Phys. <a href="https://doi.org/10.5194/acp-19-1555-2019" target="_blank" rel="noopener">DOI</a>.</p>'
+        + '<p><span class="source-label">Примечание:</span> глобальный обобщённый ряд (≈), основанный на оценках обогащения/эмиссий.</p>'
+      ),
+      microplasticPollution: section(
+        '<p>Микропластик на шкале 12 тыс. лет — не постепенный древний ряд, а резкий стратиграфический порог: почти нулевой фон на протяжении большей части голоцена и экспоненциальный рост со второй половины XX века, когда началось массовое производство пластмасс.</p>'
+        + '<p><span class="source-label">Показатель:</span> репрезентативная концентрация частиц микропластика в датированных осадочных/снежных архивах (частиц/кг сухого осадка) — схематические опорные точки для визуализации, а не единый глобальный измеренный ряд.</p>'
+        + '<p><span class="source-label">Как получают данные:</span> датированные донные колонки (морские, эстуарные, озёрные) и ледниковые/снежные архивы; частицы выделяют и идентифицируют методами µFTIR (микро-ИК-Фурье-спектроскопии) или рамановской спектроскопии.</p>',
+        '<p><span class="source-label">Источники/репозитории:</span> открытые публикации и наборы данных по осадочным кернам (например, PANGAEA и исследования прибрежных бассейнов, субарктических/арктических заливов), где фиксируются плотность частиц (частиц или масса полимеров на кг сухого осадка) и состав полимеров (ПЭ, ПП, ПЭТ, полиамиды/волокна).</p>'
+        + '<p><span class="source-label">Ограничения:</span> разные пороги детектирования по размеру частиц (например, от 10–20 мкм до сотен микрометров), риск лабораторного загрязнения при пробоподготовке и неравномерная биотурбация осадков, «размазывающая» границу появления пластика. Значения приблизительные (≈).</p>'
+      ),
+      microplasticRemoteSites: section(
+        '<p>Карточка показывает примеры удалённых мест, где микропластик уже обнаружен — от полярных льдов до глубоководных желобов. Это не полный глобальный реестр, а «снимок» показательных точек.</p>'
+        + '<p><span class="source-label">Арктика и Антарктика:</span> морской лёд (пролив Фрама, Карское/Баренцево моря), снег Шпицбергена, внутренние районы Антарктиды (ледники Юнион, Шанц, район Южного полюса). По исследованиям 2025–2026 гг. (автоматизированная µFTIR, порог ~11 мкм) в свежем антарктическом снегу — от десятков до ~3 000 частиц/л; основная масса частиц &lt;50 мкм. В Арктике важен дальний перенос течениями/воздухом, в Антарктиде на фоновый перенос накладывается локальный вклад экспедиций.</p>'
+        + '<p><span class="source-label">Другие удалённые точки:</span> необитаемые океанические острова (напр., о. Хендерсон); атмосферное выпадение в удалённых горных водосборах (Пиренеи, Allen et al. 2019); ультраабиссальные желоба (Марианская впадина, &gt;10 000 м, керны/фауна — концентрации в осадках часто выше, чем на шельфе); высокогорные ледники и снежники (Тибетское нагорье, район Эвереста &gt;5 000–8 000 м, Альпы, Анды); удалённые пещеры и карстовые системы.</p>',
+        '<p><span class="source-label">Источники/репозитории:</span> PANGAEA, British Antarctic Survey (NORA), компиляции Cryosphere Microplastics, публикации Allen et al. 2019 (Nature Geoscience), исследования по арктическому морскому льду/снегу, антарктическому снегу, высокогорным ледникам, хадальным желобам и удалённым островам/пещерам. Значения ориентировочные (≈), единицы отличаются по среде (частицы/л, частицы/кг, частицы/м²/сут).</p>'
+      ),
+      radiationContamination: section(
+        '<p>«Сколько всего было сделано радиоактивного загрязнения» нельзя свести к одной однородной глобальной статистике: ядерные испытания, аварии и плановые сбросы АЭС учитываются разными системами, с разной полнотой и единицами.</p>'
+        + '<p><span class="source-label">Что показано на графике:</span> накопленная (суммарная) мощность атмосферных ядерных испытаний в мегатоннах тротилового эквивалента — прокси для общего объёма антропогенного радиоактивного загрязнения. Атмосферные испытания дали доминирующие глобальные выпадения (UNSCEAR: суммарная мощность атмосферных испытаний ~440 Мт; выпадения <sup>14</sup>C, <sup>137</sup>Cs, <sup>90</sup>Sr, <sup>239+240</sup>Pu, <sup>131</sup>I и др.).</p>'
+        + '<p><span class="source-label">Другие компоненты:</span> плановые сбросы АЭС и ядерного топливного цикла учитываются в базе МАГАТЭ DIRATA (годовые отчёты государств). Крупные аварии (Чернобыль, Фукусима и др.) имеют детальные оценки выбросов по изотопам и картам загрязнения, но мелкие инциденты и ранние периоды документированы неравномерно.</p>',
+        '<p><span class="source-label">Источники:</span> UNSCEAR, <i>Sources and Effects of Ionizing Radiation</i> (отчёты по ядерным испытаниям и глобальным выпадениям). <a href="https://unscear.org/unscear/en/publications.html" target="_blank" rel="noopener">UNSCEAR publications</a>. МАГАТЭ DIRATA — <a href="https://www.iaea.org/resources/databases/dirata" target="_blank" rel="noopener">Database on Discharges of Radionuclides to the Atmosphere and Aquatic Environment</a>.</p>'
+        + '<p><span class="source-label">Примечание:</span> ряд кумулятивный и приблизительный (≈); он показывает масштаб «сколько всего сделано» по атмосферным испытаниям, а не полный радиологический инвентарь всех источников.</p>'
+      ),
+      nutrientRunoff: section(
+        '<p>Реки собирают биогены (азот и фосфор) с водосборов — из почв, удобрений, навоза и сточных вод — и несут их в эстуарии и прибрежные моря. Избыток биогенов вызывает эвтрофикацию: вспышки водорослей, дефицит кислорода и «мёртвые зоны» на шельфе.</p>'
+        + '<p><span class="source-label">Шкала 12 тыс. лет:</span> почти весь голоцен антропогенная нагрузка была небольшой и росла вместе с земледелием и сведением лесов. Резкий перелом — XX век: синтетические удобрения (процесс Габера—Боша) и сжигание топлива многократно увеличили создание реактивного азота, а вместе с ним — сток в реки и моря.</p>'
+        + '<p><span class="source-label">Показатель:</span> глобальное антропогенное создание реактивного азота (Мт N/год) — прокси биогенной нагрузки на водные экосистемы. Это не прямое измерение концентрации в каждой реке, а масштаб давления на речные и морские бассейны.</p>'
+        + '<p><span class="source-label">Что означает рост:</span> усиление эвтрофикации, цветения воды, дефицита кислорода и прибрежных «мёртвых зон», а также ухудшение качества питьевой воды.</p>',
+        '<p><span class="source-label">Источники:</span> Galloway et al. (2008), <i>Transformation of the Nitrogen Cycle: Recent Trends, Questions, and Potential Solutions</i>, Science. <a href="https://doi.org/10.1126/science.1136674" target="_blank" rel="noopener">DOI</a>; Fowler et al. (2013), <i>The global nitrogen cycle in the twenty-first century</i>, Phil. Trans. R. Soc. B. <a href="https://doi.org/10.1098/rstb.2013.0164" target="_blank" rel="noopener">DOI</a>; Smil (1999/2001).</p>'
+        + '<p><span class="source-label">Дополнительно:</span> седиментные записи δ<sup>15</sup>N, биогенного кремнезёма и маркеров гипоксии (Mo, U, фораминиферы) в эстуариях и прибрежных морях (PANGAEA / NOAA NCEI) подтверждают рост эвтрофикации и придонной бескислородности в последние столетия. Значения приблизительные (≈).</p>'
+      ),
+      estuaryMetalPollution: section(
+        '<p>Тяжёлые металлы из рудников, металлургии и городских стоков попадают в реки и накапливаются в илах эстуариев, дельт и прибрежных морей. В отличие от атмосферного сигнала в ледяных кернах, речные и морские осадки фиксируют локальный прямой смыв загрязнения с водосбора.</p>'
+        + '<p><span class="source-label">Шкала 12 тыс. лет:</span> на фоне природного уровня заметные пики появляются уже в бронзовом и железном веках рядом с центрами добычи (например, устья рек Иберии), усиливаются в римскую эпоху, затем резко возрастают с индустриализацией и массовым использованием свинца в бензине.</p>'
+        + '<p><span class="source-label">Показатель:</span> обогащение свинцом (Pb) в речных/эстуарных донных осадках относительно природного голоценового фона (=1). Это репрезентативный сводный индекс (не один разрез), показывающий типичную траекторию речного и прибрежного загрязнения.</p>'
+        + '<p><span class="source-label">Что означает рост:</span> накопление токсичных металлов в илах, организмах и пищевых цепях; риски для здоровья людей и речных/прибрежных экосистем.</p>',
+        '<p><span class="source-label">Источники:</span> записи тяжёлых металлов в эстуарных/речных осадках (PANGAEA, NOAA NCEI); региональные синтезы по Иберийским эстуариям, Северному морю, дельтам крупных рек. Cooke &amp; Bindler (2015), <i>Lake Sediment Records of Preindustrial Metal Pollution</i> (контекст). <a href="https://doi.org/10.1002/9781118899419.ch6" target="_blank" rel="noopener">DOI</a>.</p>'
+        + '<p><span class="source-label">Примечание:</span> значения приблизительные (≈), подобраны как опорные точки для шкалы 12 тыс. лет; реальные уровни сильно различаются по бассейнам и близости к рудным районам.</p>'
+      ),
+      riverSedimentErosion: section(
+        '<p>Вырубка лесов, распашка и выпас скота усиливают эрозию почв: верхний слой грунта смывается с полей и склонов, а реки переносят осадок в поймы, дельты и прибрежные моря. Это ведёт к заилению русел и водоёмов, росту мутности и переносу связанных с частицами загрязнителей и питательных веществ.</p>'
+        + '<p><span class="source-label">Шкала 12 тыс. лет:</span> в раннем голоцене эрозия и перенос осадка были близки к природному фону. С ~4–3 тыс. лет назад распашка водосборов ускорила потерю почв и заиление (это видно в речных/дельтовых осадочных записях Нила, Хуанхэ, Миссисипи, Рейна и др.), а в Новое время темпы выросли на порядок из-за интенсивного землепользования.</p>'
+        + '<p><span class="source-label">Показатель:</span> глобальная антропогенно ускоренная эрозия почв / вынос осадка в реки относительно природного голоценового фона (=1) — сводный индекс для долгой шкалы.</p>'
+        + '<p><span class="source-label">Что означает рост:</span> потеря плодородных почв, заиление русел и водохранилищ, ухудшение качества воды и рост нагрузки на дельты и прибрежные экосистемы.</p>',
+        '<p><span class="source-label">Источники:</span> Jenny et al. (2019), <i>Human and climate global-scale imprint on sediment transfer during the Holocene</i>, PNAS. <a href="https://doi.org/10.1073/pnas.1908179116" target="_blank" rel="noopener">DOI</a>; Borrelli et al. (2017), <i>An assessment of the global impact of 21st century land use change on soil erosion</i>, Nature Communications. <a href="https://doi.org/10.1038/s41467-017-02142-7" target="_blank" rel="noopener">DOI</a>; Syvitski et al. (2005), <i>Impact of Humans on the Flux of Terrestrial Sediment to the Global Coastal Ocean</i>, Science.</p>'
+        + '<p><span class="source-label">Примечание:</span> значения приблизительные (≈). В XX–XXI вв. плотины задерживают часть речного осадка в водохранилищах, поэтому вынос наносов к океану и эрозия на суше могут расходиться; карточка показывает общий рост давления эрозии и осадочной нагрузки на речные системы.</p>'
+      ),
+      persistentPollutants: section(
+        '<p>Стойкие синтетические загрязнители (POPs) — хлорорганические пестициды (ДДТ и др.), ПХБ (полихлорированные бифенилы) и более новые PFAS — почти не имеют природного фона. Они попадают в реки со стоком с полей и городов, накапливаются в донных осадках эстуариев и морей и передаются по пищевым цепям.</p>'
+        + '<p><span class="source-label">Шкала 12 тыс. лет:</span> на протяжении почти всего голоцена их уровень равен нулю. Появление — середина XX века (массовое производство пестицидов и промхимии), пик — 1960–1970-е, затем снижение после запретов и ограничений (Стокгольмская конвенция), но остатки сохраняются десятилетиями. PFAS образуют более позднюю и продолжающуюся волну загрязнения.</p>'
+        + '<p><span class="source-label">Показатель:</span> репрезентативная концентрация стойких органохлоридов (ДДТ/ПХБ как маркеры) в датированных водных донных осадках, нг/г сухого осадка — схематические опорные точки (не единый глобальный ряд).</p>'
+        + '<p><span class="source-label">Что означает рост:</span> долгоживущее загрязнение вод и донных осадков, бионакопление токсинов в пищевых цепях и риски для здоровья людей и диких видов.</p>',
+        '<p><span class="source-label">Источники/репозитории:</span> датированные керны озёрных, эстуарных и морских осадков (PANGAEA, NOAA NCEI); Breivik et al. (2002/2007), глобальное производство/выбросы ПХБ; UNEP, Stockholm Convention on POPs. <a href="https://chm.pops.int/" target="_blank" rel="noopener">Stockholm Convention</a>.</p>'
+        + '<p><span class="source-label">Примечание:</span> значения приблизительные (≈). Разные соединения имеют разную историю (ДДТ, ПХБ, диоксины, PFAS), поэтому карточка показывает общий «порог появления» синтетической химии в водной среде, а не полный инвентарь веществ.</p>'
       )
     };
     return {
@@ -623,6 +823,82 @@
         + '<p><span class="source-label">Important:</span> most ages are approximate (≈). For clonal organisms this is the age of the genetic lineage/root system/colony, not individual trunks or polyps. Pando’s age is updated to the 2026 eLife reviewed preprint (~12,000–37,000 years; the earlier 80,000-year figure was an upper model bound).</p>'
         + '<p><span class="source-label">Images:</span> AI-generated illustrations (GPT), used as illustrative placeholders.</p>',
         '<p><span class="source-label">Sources/references:</span> scientific publications and reviews for Lomatia tasmanica, Pando, Quercus palmeri (Jurupa Oak), Posidonia oceanica, Larrea tridentata (King Clone), Old Tjikko, Alerce Milenario, Armillaria ostoyae (Humongous), Methuselah, Leiopathes sp., Sarv-e Abarkuh, Jaya Sri Maha Bodhi. Estimates may be updated.</p>'
+      ),
+      leadPollution: section(
+        '<p>Lead (Pb) released by ore smelting and fuel burning travels as aerosols over thousands of kilometers and is deposited in ice and peat. Greenland ice cores record a natural background, a sharp rise during ancient silver/lead mining (including Roman), a decline after Rome’s fall, medieval growth, and a powerful peak in the leaded-gasoline era followed by a drop after phase-out.</p>'
+        + '<p><span class="source-label">Important:</span> the series shows representative anchor points (pg/g in ice) to visualize the long-run story; it is not a full sub-annual ice-core profile.</p>',
+        '<p><span class="source-label">Source:</span> McConnell et al. (2018), <i>Lead pollution recorded in Greenland ice indicates European emissions tracked plagues, wars, and imperial expansion during antiquity</i>, PNAS. <a href="https://doi.org/10.1073/pnas.1721818115" target="_blank" rel="noopener">DOI</a>. Also: NGRIP/GRIP/NEEM ice-core projects (NOAA NCEI Paleoclimatology).</p>'
+        + '<p><span class="source-label">Note:</span> values are approximate (≈), chosen as anchors for the 12k-year scale.</p>'
+      ),
+      so2Emissions: section(
+        '<p>Sulfur dioxide (SO₂) is produced by burning coal and oil and by smelting ores. In the atmosphere it forms sulfate aerosols that drive acid rain, smog, and health damage. Global emissions rose with industrialization and fell after late-20th-century peaks thanks to fuel and flue-gas controls.</p>'
+        + '<p><span class="source-label">Important:</span> this shows anthropogenic emissions (Mt SO₂/yr), not the natural volcanic background that appears as separate spikes in ice cores.</p>',
+        '<p><span class="source-label">Source (1750+):</span> Community Emissions Data System (CEDS) / Hoesly et al. 2018, Smith et al.; processed by Our World in Data — <a href="https://ourworldindata.org/air-pollution" target="_blank" rel="noopener">Air pollution</a>.</p>'
+        + '<p><span class="source-label">Before 1750:</span> no global anthropogenic emissions inventory exists (CEDS starts at 1750). Pre-1750 points are rough order-of-magnitude preindustrial anchors (metal smelting/early coal use), marked approximate (≈). For pre-1750 natural sulfur context see volcanic stratospheric sulfur injection reconstructions (e.g., HolVol, Sigl et al. 2021, PANGAEA) — a different metric.</p>'
+      ),
+      blackCarbon: section(
+        '<p>Black carbon (soot) is produced by incomplete combustion of biomass and fossil fuels. It darkens snow and ice, accelerating melt, and affects climate and health. In Arctic/Greenland ice cores the background reflects fires and climate, while the sharp 19th–20th century rise is linked to coal and industry.</p>'
+        + '<p><span class="source-label">Important:</span> representative values (ng/g) for a long-run scale; real ice cores have annual/sub-annual resolution.</p>',
+        '<p><span class="source-label">Source:</span> McConnell et al. (2007), <i>20th-Century Industrial Black Carbon Emissions Altered Arctic Climate Forcing</i>, Science. <a href="https://doi.org/10.1126/science.1144856" target="_blank" rel="noopener">DOI</a>; NOAA NCEI / PANGAEA ice-core black carbon records.</p>'
+        + '<p><span class="source-label">Note:</span> values are approximate (≈).</p>'
+      ),
+      mercuryPollution: section(
+        '<p>Mercury (Hg) is a toxic metal cycling between air, ocean, and soils. Natural background comes from volcanoes and weathering, but mercury/gold mining (amalgamation) and later coal burning and industry multiplied deposition many times over.</p>'
+        + '<p><span class="source-label">Metric:</span> enrichment factor relative to the preindustrial baseline (=1) — a simple “how many times above natural background” measure.</p>',
+        '<p><span class="source-label">Sources:</span> UNEP Global Mercury Assessment; AMAP Assessment 2011/2018; Streets et al. (2019), <i>Global and regional trends in mercury emissions and concentrations</i>, Atmos. Chem. Phys. <a href="https://doi.org/10.5194/acp-19-1555-2019" target="_blank" rel="noopener">DOI</a>.</p>'
+        + '<p><span class="source-label">Note:</span> global aggregated series (≈), based on enrichment/emission estimates.</p>'
+      ),
+      microplasticPollution: section(
+        '<p>Microplastics on a 12,000-year timeline are not a gradual ancient record but a sharp stratigraphic threshold: a near-zero background through most of the Holocene and exponential growth since the mid-20th century, when mass plastics production took off.</p>'
+        + '<p><span class="source-label">Metric:</span> representative microplastic particle concentration in dated sediment/snow archives (particles/kg dry sediment) — schematic anchor points for visualization, not a single global measured series.</p>'
+        + '<p><span class="source-label">How the data are obtained:</span> dated sediment cores (marine, estuarine, lake) and glacier/snow archives; particles are isolated and identified by µFTIR (micro-Fourier-transform infrared spectroscopy) or Raman spectroscopy.</p>',
+        '<p><span class="source-label">Sources/repositories:</span> open publications and sediment-core datasets (e.g., PANGAEA and studies of coastal basins and subarctic/Arctic bays) reporting particle density (count or polymer mass per kg dry sediment) and polymer composition (PE, PP, PET, polyamides/fibers).</p>'
+        + '<p><span class="source-label">Limitations:</span> different size-detection thresholds (e.g., 10–20 µm to hundreds of µm), lab contamination risk during preparation, and uneven bioturbation that can smear the onset boundary. Values are approximate (≈).</p>'
+      ),
+      microplasticRemoteSites: section(
+        '<p>This card shows example remote locations where microplastics have already been detected — from polar ice to deep-sea trenches. It is a snapshot of illustrative sites, not a complete global registry.</p>'
+        + '<p><span class="source-label">Arctic & Antarctica:</span> Arctic sea ice (Fram Strait, Kara/Barents seas), Svalbard snow, and inland Antarctica (Union Glacier, Schanz Glacier, South Pole area). 2025–2026 studies using automated µFTIR (detection limit ~11 µm) report from tens up to ~3,000 particles/L in fresh Antarctic snow; most particles are &lt;50 µm. In the Arctic, long-range transport by ocean currents/air dominates; in Antarctica, background transport is mixed with local expedition/station inputs.</p>'
+        + '<p><span class="source-label">Other remote sites:</span> uninhabited oceanic islands (e.g., Henderson Island); atmospheric deposition in a remote mountain catchment (Pyrenees, Allen et al. 2019); ultra-abyssal trenches (Mariana Trench, &gt;10,000 m; sediment cores/fauna — sediment concentrations often exceed shelf levels because trenches act as particle traps); high-mountain glaciers/snowfields (Tibetan Plateau, Everest region &gt;5,000–8,000 m, Alps, Andes); remote caves/karst systems.</p>',
+        '<p><span class="source-label">Sources/repositories:</span> PANGAEA, British Antarctic Survey (NORA), Cryosphere Microplastics compilations, Allen et al. 2019 (Nature Geoscience), and published studies on Arctic sea ice/snow, Antarctic snow, high-mountain glaciers, hadal trenches, and remote islands/caves. Values are indicative (≈); units differ by medium (particles/L, particles/kg, particles/m²/day).</p>'
+      ),
+      radiationContamination: section(
+        '<p>“How much radioactive contamination has been done in total” cannot be reduced to one homogeneous global statistic: nuclear tests, accidents, and routine NPP discharges are tracked by different systems, with different completeness and units.</p>'
+        + '<p><span class="source-label">What the chart shows:</span> cumulative yield of atmospheric nuclear tests (megatons TNT equivalent) — a proxy for the total amount of anthropogenic radioactive contamination. Atmospheric tests produced the dominant global fallout (UNSCEAR: ~440 Mt cumulative atmospheric yield; fallout of <sup>14</sup>C, <sup>137</sup>Cs, <sup>90</sup>Sr, <sup>239+240</sup>Pu, <sup>131</sup>I, etc.).</p>'
+        + '<p><span class="source-label">Other components:</span> routine NPP/fuel-cycle discharges are reported to the IAEA DIRATA database (annual state submissions). Major accidents (Chernobyl, Fukushima, etc.) have detailed isotope-release estimates and contamination maps, but small incidents and early periods are unevenly documented.</p>',
+        '<p><span class="source-label">Sources:</span> UNSCEAR, <i>Sources and Effects of Ionizing Radiation</i> (reports on nuclear tests and global fallout). <a href="https://unscear.org/unscear/en/publications.html" target="_blank" rel="noopener">UNSCEAR publications</a>. IAEA DIRATA — <a href="https://www.iaea.org/resources/databases/dirata" target="_blank" rel="noopener">Database on Discharges of Radionuclides to the Atmosphere and Aquatic Environment</a>.</p>'
+        + '<p><span class="source-label">Note:</span> cumulative, approximate series (≈); it shows the scale of “how much was done” by atmospheric testing, not a complete radiological inventory of all sources.</p>'
+      ),
+      nutrientRunoff: section(
+        '<p>Rivers collect nutrients (nitrogen and phosphorus) from their catchments — soils, fertilizers, manure, and sewage — and carry them to estuaries and coastal seas. Excess nutrients drive eutrophication: algal blooms, oxygen loss, and coastal “dead zones.”</p>'
+        + '<p><span class="source-label">The 12,000-year view:</span> through most of the Holocene anthropogenic nutrient pressure was small and grew slowly with farming and deforestation. The sharp break comes in the 20th century: synthetic fertilizers (Haber–Bosch) and fossil-fuel NOx multiplied reactive nitrogen creation, and with it nutrient runoff to rivers and seas.</p>'
+        + '<p><span class="source-label">Metric:</span> global anthropogenic reactive nitrogen (Nr) creation (Mt N/yr) — a proxy for nutrient pressure on aquatic ecosystems. It is not a direct concentration measurement in every river, but a measure of basin-scale pressure on rivers and coastal waters.</p>'
+        + '<p><span class="source-label">What higher values mean:</span> stronger eutrophication, algal blooms, oxygen loss, coastal dead zones, and degraded drinking-water quality.</p>',
+        '<p><span class="source-label">Sources:</span> Galloway et al. (2008), <i>Transformation of the Nitrogen Cycle: Recent Trends, Questions, and Potential Solutions</i>, Science. <a href="https://doi.org/10.1126/science.1136674" target="_blank" rel="noopener">DOI</a>; Fowler et al. (2013), <i>The global nitrogen cycle in the twenty-first century</i>, Phil. Trans. R. Soc. B. <a href="https://doi.org/10.1098/rstb.2013.0164" target="_blank" rel="noopener">DOI</a>; Smil (1999/2001).</p>'
+        + '<p><span class="source-label">Also:</span> sediment records of δ<sup>15</sup>N, biogenic silica, and hypoxia markers (Mo, U, benthic foraminifera) in estuaries and coastal seas (PANGAEA / NOAA NCEI) document rising eutrophication and bottom-water oxygen loss in recent centuries. Values are approximate (≈).</p>'
+      ),
+      estuaryMetalPollution: section(
+        '<p>Heavy metals from mines, smelting, and urban runoff enter rivers and accumulate in estuary, delta, and coastal-sea sediments. Unlike the atmospheric signal in ice cores, river and marine sediments record direct local wash-off of contamination from the catchment.</p>'
+        + '<p><span class="source-label">The 12,000-year view:</span> against a natural background, notable peaks appear already in the Bronze and Iron Ages near mining centers (e.g., Iberian estuaries), intensify in the Roman era, then surge with industrialization and mass use of leaded gasoline.</p>'
+        + '<p><span class="source-label">Metric:</span> lead (Pb) enrichment in river/estuarine sediments relative to the natural Holocene background (=1). A representative composite index (not a single core), showing the typical trajectory of river-borne and coastal metal pollution.</p>'
+        + '<p><span class="source-label">What higher values mean:</span> toxic metals accumulate in sediments, organisms, and food webs, posing risks to human health and river/coastal ecosystems.</p>',
+        '<p><span class="source-label">Sources:</span> estuarine/river sediment trace-metal records (PANGAEA, NOAA NCEI); regional syntheses for Iberian estuaries, the North Sea, and major river deltas. Cooke &amp; Bindler (2015), <i>Lake Sediment Records of Preindustrial Metal Pollution</i> (context). <a href="https://doi.org/10.1002/9781118899419.ch6" target="_blank" rel="noopener">DOI</a>.</p>'
+        + '<p><span class="source-label">Note:</span> values are approximate (≈), chosen as anchors for the 12k-year scale; real levels vary strongly by basin and proximity to ore districts.</p>'
+      ),
+      riverSedimentErosion: section(
+        '<p>Deforestation, ploughing, and grazing accelerate soil erosion: topsoil is washed from fields and slopes, and rivers carry sediment into floodplains, deltas, and coastal seas. This drives river and reservoir siltation, higher turbidity, and transport of particle-bound pollutants and nutrients.</p>'
+        + '<p><span class="source-label">The 12,000-year view:</span> in the early Holocene erosion and sediment transfer were near natural. From ~4–3 ka BP, land clearance accelerated soil loss and siltation (visible in river/delta sediment records of the Nile, Yellow, Mississippi, Rhine, etc.), and in the modern era rates jumped by an order of magnitude under intensive land use.</p>'
+        + '<p><span class="source-label">Metric:</span> global human-accelerated soil erosion / sediment delivery to rivers relative to the natural Holocene baseline (=1) — a composite index for the long-run scale.</p>'
+        + '<p><span class="source-label">What higher values mean:</span> loss of fertile topsoil, siltation of channels and reservoirs, degraded water quality, and greater pressure on deltas and coastal ecosystems.</p>',
+        '<p><span class="source-label">Sources:</span> Jenny et al. (2019), <i>Human and climate global-scale imprint on sediment transfer during the Holocene</i>, PNAS. <a href="https://doi.org/10.1073/pnas.1908179116" target="_blank" rel="noopener">DOI</a>; Borrelli et al. (2017), <i>An assessment of the global impact of 21st century land use change on soil erosion</i>, Nature Communications. <a href="https://doi.org/10.1038/s41467-017-02142-7" target="_blank" rel="noopener">DOI</a>; Syvitski et al. (2005), <i>Impact of Humans on the Flux of Terrestrial Sediment to the Global Coastal Ocean</i>, Science.</p>'
+        + '<p><span class="source-label">Note:</span> values are approximate (≈). In the 20th–21st centuries dams trap part of river sediment in reservoirs, so sediment delivery to the ocean and erosion on land can diverge; the card shows the overall rise in erosion pressure and sediment load on river systems.</p>'
+      ),
+      persistentPollutants: section(
+        '<p>Persistent synthetic pollutants (POPs) — organochlorine pesticides (DDT, etc.), PCBs (polychlorinated biphenyls), and newer PFAS — have almost no natural background. They reach rivers via agricultural and urban runoff, accumulate in estuarine and marine sediments, and move through food webs.</p>'
+        + '<p><span class="source-label">The 12,000-year view:</span> for nearly the entire Holocene their level is zero. They appear in the mid-20th century (mass pesticide/industrial-chemical production), peak in the 1960s–1970s, then decline after bans and restrictions (Stockholm Convention), but residues persist for decades. PFAS form a later, ongoing wave of contamination.</p>'
+        + '<p><span class="source-label">Metric:</span> representative concentration of persistent organochlorines (DDT/PCBs as markers) in dated aquatic sediments, ng/g dry sediment — schematic anchor points (not a single global series).</p>'
+        + '<p><span class="source-label">What higher values mean:</span> long-lasting contamination of waters and sediments, bioaccumulation of toxins in food webs, and risks to human and wildlife health.</p>',
+        '<p><span class="source-label">Sources/repositories:</span> dated lake, estuarine, and marine sediment cores (PANGAEA, NOAA NCEI); Breivik et al. (2002/2007), global PCB production/emissions; UNEP, Stockholm Convention on POPs. <a href="https://chm.pops.int/" target="_blank" rel="noopener">Stockholm Convention</a>.</p>'
+        + '<p><span class="source-label">Note:</span> values are approximate (≈). Different compounds have different histories (DDT, PCBs, dioxins, PFAS), so the card shows the overall “emergence threshold” of synthetic chemicals in aquatic environments, not a full substance inventory.</p>'
       )
     };
   }

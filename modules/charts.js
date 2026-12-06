@@ -414,6 +414,16 @@
       else if (host.dataset.cardChart === "megafaunaAbundance") shapes = chemistry((window.MEGAFAUNA_ABUNDANCE_DATA && window.MEGAFAUNA_ABUNDANCE_DATA.series) || [], state, box);
       else if (host.dataset.cardChart === "wildMammalBiomass") shapes = wildMammalBiomassChart(state, box);
       else if (host.dataset.cardChart === "marineFoodWeb") shapes = chemistry((window.MARINE_FOOD_WEB_DATA && window.MARINE_FOOD_WEB_DATA.series) || [], state, box);
+      else if (host.dataset.cardChart === "leadPollution") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.leadIcePgG) || [], state, box);
+      else if (host.dataset.cardChart === "so2Emissions") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.so2EmissionsMt) || [], state, box);
+      else if (host.dataset.cardChart === "blackCarbon") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.blackCarbonIceNgG) || [], state, box);
+      else if (host.dataset.cardChart === "mercuryPollution") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.mercuryEnrichment) || [], state, box);
+      else if (host.dataset.cardChart === "microplasticPollution") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.microplasticSediment) || [], state, box);
+      else if (host.dataset.cardChart === "radiationContamination") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.radiationCumulativeMt) || [], state, box);
+      else if (host.dataset.cardChart === "nutrientRunoff") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.nutrientRunoffNrMt) || [], state, box);
+      else if (host.dataset.cardChart === "estuaryMetalPollution") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.estuaryMetalPbEnrichment) || [], state, box);
+      else if (host.dataset.cardChart === "riverSedimentErosion") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.riverSedimentErosionIndex) || [], state, box);
+      else if (host.dataset.cardChart === "persistentPollutants") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.persistentPollutantsSedimentNgG) || [], state, box);
       host.innerHTML = '<svg viewBox="0 0 ' + box.width + ' ' + box.height + '" preserveAspectRatio="none" aria-hidden="true" style="overflow:hidden">' + shapes + '</svg>';
       if (host.dataset.cardChart === "energyBySource") { renderEnergyLegend(host); wireEnergyHover(host); }
     },

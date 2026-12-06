@@ -312,25 +312,25 @@
         settingsButton.setAttribute("aria-expanded", "false");
       });
     }
-    // license panel
-    const licenseButton = $("licenseButton");
-    const licensePanel = $("licensePanel");
-    if (licenseButton && licensePanel) {
-      licenseButton.addEventListener("click", () => {
-        const open = licensePanel.hidden;
-        licensePanel.hidden = !open;
-        licenseButton.setAttribute("aria-expanded", String(open));
+    // about panel
+    const aboutButton = $("aboutButton");
+    const aboutPanel = $("aboutPanel");
+    if (aboutButton && aboutPanel) {
+      aboutButton.addEventListener("click", () => {
+        const open = aboutPanel.hidden;
+        aboutPanel.hidden = !open;
+        aboutButton.setAttribute("aria-expanded", String(open));
       });
       document.addEventListener("click", (e) => {
-        if (licensePanel.hidden) return;
-        if (licensePanel.contains(e.target) || licenseButton.contains(e.target)) return;
-        licensePanel.hidden = true;
-        licenseButton.setAttribute("aria-expanded", "false");
+        if (aboutPanel.hidden) return;
+        if (aboutPanel.contains(e.target) || aboutButton.contains(e.target)) return;
+        aboutPanel.hidden = true;
+        aboutButton.setAttribute("aria-expanded", "false");
       });
       window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !licensePanel.hidden) {
-          licensePanel.hidden = true;
-          licenseButton.setAttribute("aria-expanded", "false");
+        if (e.key === "Escape" && !aboutPanel.hidden) {
+          aboutPanel.hidden = true;
+          aboutButton.setAttribute("aria-expanded", "false");
         }
       });
     }
@@ -340,9 +340,10 @@
       const key = (event.key || "").toLowerCase();
       if (event.shiftKey && (event.code === "KeyS" || key === "s")) {
         const target = event.target;
-        const typing = target && (
-          target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable
-        );
+        const tag = target && target.tagName;
+        const inputType = (tag === "INPUT" && target.type) ? String(target.type).toLowerCase() : "";
+        const textInput = tag === "TEXTAREA" || tag === "SELECT" || (tag === "INPUT" && !["checkbox","radio","range","button","submit","reset","file","color"].includes(inputType));
+        const typing = !!(target && (textInput || target.isContentEditable));
         if (typing) return;
         event.preventDefault();
         const open = panel.hidden;

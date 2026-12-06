@@ -31,10 +31,26 @@
     { key: "livingLongLived", hasChart: false }
   ];
 
+  // Pollution / contamination: long-run geochemical and emission markers.
+  const pollutionDefinitions = [
+    { key: "nutrientRunoff", hasChart: true },
+    { key: "riverSedimentErosion", hasChart: true },
+    { key: "estuaryMetalPollution", hasChart: true },
+    { key: "persistentPollutants", hasChart: true },
+    { key: "leadPollution", hasChart: true },
+    { key: "blackCarbon", hasChart: true },
+    { key: "so2Emissions", hasChart: true },
+    { key: "mercuryPollution", hasChart: true },
+    { key: "microplasticRemoteSites", hasChart: false },
+    { key: "microplasticPollution", hasChart: true },
+    { key: "radiationContamination", hasChart: true }
+  ];
+
   const sets = {
     ecology: ecologyDefinitions,
     economy: economyDefinitions,
-    biology: biologyDefinitions
+    biology: biologyDefinitions,
+    pollution: pollutionDefinitions
   };
 
   // Backwards-compatible alias for the original (default) card set.
@@ -91,6 +107,21 @@
           '<div class="card-reading"><span class="card-value" data-value></span><b class="card-badge" data-badge hidden></b></div>' +
           '<p class="card-meta" data-meta></p>' +
           '<div class="extinct-list" role="list" aria-label="' + t("extinctSpecies.aria") + '">' + rows + '</div>' +
+        '</div>' + info + '</article>';
+    }
+    if (card.key === "microplasticRemoteSites") {
+      const sites = ["arcticAntarctic","deepSea","remoteIslands","mountainAir","remoteCaves","highMountain"];
+      const rows = sites.map(function (s) {
+        const full = t("microplasticRemoteSites.site." + s);
+        const m = full.match(/^(.*?)(\s*\(.*\))$/);
+        const nameHtml = m ? m[1] + '<span class="site-detail">' + m[2] + '</span>' : full;
+        return '<div class="extinct-row" data-mp-site-row="' + s + '"><span class="extinct-name">' + nameHtml + '</span><span class="extinct-num" data-mp-site-value="' + s + '">—</span></div>';
+      }).join("");
+      return '<article class="card card-extinct-species card-microplastic-sites" data-card="microplasticRemoteSites">' + header +
+        '<div class="card-main" data-card-main>' +
+          '<div class="card-reading"><span class="card-value" data-value></span><b class="card-badge" data-badge hidden></b></div>' +
+          '<p class="card-meta" data-meta></p>' +
+          '<div class="extinct-list" role="list" aria-label="' + t("microplasticRemoteSites.aria") + '">' + rows + '</div>' +
         '</div>' + info + '</article>';
     }
     if (card.key === "livingLongLived") {
@@ -185,6 +216,19 @@
           if (name) name.textContent = t("extinctSpecies.group." + g);
         });
       }
+      if (key === "microplasticRemoteSites") {
+        const list = card.querySelector(".extinct-list");
+        if (list) list.setAttribute("aria-label", t("microplasticRemoteSites.aria"));
+        card.querySelectorAll("[data-mp-site-row]").forEach(function (row) {
+          const s = row.getAttribute("data-mp-site-row");
+          const name = row.querySelector(".extinct-name");
+          if (name) {
+            const full = t("microplasticRemoteSites.site." + s);
+            const m = full.match(/^(.*?)(\s*\(.*\))$/);
+            name.innerHTML = m ? m[1] + '<span class="site-detail">' + m[2] + '</span>' : full;
+          }
+        });
+      }
       if (key === "livingLongLived") {
         const list = card.querySelector(".longlived-list");
         if (list) list.setAttribute("aria-label", t("livingLongLived.aria"));
@@ -224,8 +268,24 @@
     });
   }
 
+  // ---- civilization place images (user-uploaded, persisted in localStorage) ----
+  const CIV_IMG_KEY = "planet-cards-civilization-images";
+  function getCivilizationImages() { try { return JSON.parse(localStorage.getItem(CIV_IMG_KEY) || "{}"); } catch (_) { return {}; } }
+  function setCivilizationImage(key, url) {
+    const m = getCivilizationImages();
+    if (url) m[key] = url; else delete m[key];
+    try { localStorage.setItem(CIV_IMG_KEY, JSON.stringify(m)); } catch (_) {}
+  }
+  function defaultCivilizationImage(key) {
+    const D = Array.isArray(window.CIVILIZATION_PLACES_DATA) ? window.CIVILIZATION_PLACES_DATA
+      : (Array.isArray(window.HISTORY_FRAGMENTS_DATA) ? window.HISTORY_FRAGMENTS_DATA : []);
+    const o = D.find(function (x) { return x.key === key; });
+    return (o && o.image) || "";
+  }
+
   window.PlanetMini = window.PlanetMini || {};
   window.PlanetMini.longLivedImages = { get: getLongLivedImages, set: setLongLivedImage, apply: applyLongLivedImages };
+  window.PlanetMini.civilizationImages = { get: getCivilizationImages, set: setCivilizationImage, getDefault: defaultCivilizationImage };
 
   window.PlanetMini = window.PlanetMini || {};
   window.PlanetMini.cardContent = {

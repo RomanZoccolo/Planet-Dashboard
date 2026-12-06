@@ -23,18 +23,28 @@
         <button type="button" class="screen-tab" data-screen="ecology" aria-pressed="true" data-i18n="screen.ecology">Ecology</button>
         <button type="button" class="screen-tab" data-screen="economy" aria-pressed="false" data-i18n="screen.economy">Economy</button>
         <button type="button" class="screen-tab" data-screen="biology" aria-pressed="false" data-i18n="screen.biology">Biology</button>
+        <button type="button" class="screen-tab" data-screen="pollution" aria-pressed="false" data-i18n="screen.pollution">Pollution</button>
         <button type="button" class="screen-tab" data-screen="globe" aria-pressed="false" data-i18n="screen.globe">Globe</button>
       </nav>
       <div class="topbar-right">
-        <div class="license-wrap">
-          <button id="licenseButton" class="text-button" type="button" aria-expanded="false" aria-controls="licensePanel" data-i18n="license.button">License</button>
-          <div id="licensePanel" class="settings-panel license-panel" hidden>
-            <p class="settings-section" data-i18n="license.title">License</p>
-            <div class="license-body">
+        <div class="license-wrap about-wrap">
+          <button id="aboutButton" class="text-button" type="button" aria-expanded="false" aria-controls="aboutPanel" data-i18n="about.button">About</button>
+          <div id="aboutPanel" class="settings-panel license-panel about-panel" hidden>
+            <p class="settings-section" data-i18n="about.title">About</p>
+            <div class="license-body about-body">
+              <p class="about-subhead" data-i18n="about.project.heading">About the project</p>
+              <p data-i18n="about.project.text">This project is an experiment aimed at supporting interdisciplinary systems thinking. It complements the study of system dynamics.</p>
+              <p data-i18n="about.project.hint">In the Ecology section, when you hover over the info (i) button, arrows appear between cards to indicate causal relationships.</p>
+              <p data-i18n="about.project.zoom">Use the zoom button to compare time periods.</p>
+
+              <p class="about-subhead" data-i18n="about.method.heading">Methodology</p>
+              <p data-i18n="about.method.text">Cards combine public scientific datasets and reconstructions. Long-run series are shown as representative anchor points for visualization (a prototype), not as full-resolution datasets. Approximations and uncertainty are marked (≈ / dashed lines, ranges where available), and sources are listed in each card’s info (i).</p>
+
+              <p class="about-subhead" data-i18n="about.license.heading">License</p>
               <p>© 2026 Roman Sokolov (<a href="https://romansokolov.com" target="_blank" rel="noopener">romansokolov.com</a>).</p>
-              <p data-i18n="license.code">The code and visual design of this project are shared for demonstration and personal use unless otherwise agreed with the author.</p>
-              <p data-i18n="license.data">Data, maps, textures, and images remain the property of their respective authors and sources. Source attributions are listed in each card’s info (i) and in the project README.</p>
-              <p data-i18n="license.third">Third-party datasets are subject to the original licenses/terms of their providers (including FAO, Our World in Data, PANGAEA, NOAA, NASA/USGS, and other cited sources).</p>
+              <p data-i18n="about.license.code">The code and visual design of this project are shared for demonstration and personal use unless otherwise agreed with the author.</p>
+              <p data-i18n="about.license.data">Data, maps, textures, and images remain the property of their respective authors and sources. Source attributions are listed in each card’s info (i) and in the project README.</p>
+              <p data-i18n="about.license.third">Third-party datasets are subject to the original licenses/terms of their providers (including FAO, Our World in Data, PANGAEA, NOAA, NASA/USGS, and other cited sources).</p>
             </div>
           </div>
         </div>
@@ -172,6 +182,10 @@
             <p class="settings-note" data-i18n="setting.avatar.hint">Upload an image for each organism. Saved in the browser. Empty = bundled default.</p>
             <div id="avatarUpload" class="avatar-upload" aria-label="Avatar upload"></div>
 
+            <p class="settings-section">Avatars (civilization)</p>
+            <p class="settings-note">Upload an image for each place. Saved in the browser. Empty = bundled default.</p>
+            <div id="civilizationAvatarUpload" class="avatar-upload" aria-label="Civilization avatar upload"></div>
+
             <div class="events-actions">
               <button id="adminButton" class="settings-save" type="button" data-i18n="admin.open">Admin: card &amp; info texts</button>
             </div>
@@ -184,6 +198,7 @@
       <section id="cardGrid" class="card-grid" data-screen="ecology" aria-label="Planet indicators" data-i18n-aria="cards.aria"></section>
 
       <section class="globe-stage" id="globeStage" aria-label="Globe" data-i18n-aria="globe.aria">
+        <aside class="longlived-panel" id="longlivedPanel" aria-label="Long-lived organisms" hidden></aside>
         <aside class="extinctions-panel" id="extinctionsPanel" aria-label="Extinct species and meteorite events" data-i18n-aria="globe.extinctions.aria" hidden></aside>
         <div class="globe-column">
           <div class="globe-wrap" id="globeWrap">
@@ -210,6 +225,7 @@
           </div>
         </div>
         <aside class="civilizations-panel" id="civilizationsPanel" aria-label="Key civilization events" data-i18n-aria="globe.civilizations.aria" hidden></aside>
+        <aside class="history-panel" id="historyPanel" aria-label="Civilization" hidden></aside>
       </section>
     </div>
 
@@ -310,6 +326,7 @@
   <script src="data/megafauna-abundance.js"></script>
   <script src="data/wild-mammal-biomass.js"></script>
   <script src="data/marine-food-web.js"></script>
+  <script src="data/pollution.js"></script>
   <script src="data/living-longlived.js"></script>
   <!-- globe data -->
   <script src="data/assets.js"></script>
@@ -317,6 +334,8 @@
   <script src="data/cities.js"></script>
   <script src="data/extinctions.js"></script>
   <script src="data/civilizations.js"></script>
+  <script src="data/history-fragments.js"></script>
+  <script src="data/civilization-places.js"></script>
   <script src="data/meteors.js"></script>
   <!-- modules -->
   <script src="modules/i18n.js"></script>
@@ -333,6 +352,7 @@
   <script src="modules/cities.js"></script>
   <script src="modules/extinctions.js"></script>
   <script src="modules/civilizations.js"></script>
+  <script src="modules/globe-lists.js"></script>
   <script src="modules/meteors.js"></script>
   <!-- app -->
   <script src="modules/globe-app.js"></script>

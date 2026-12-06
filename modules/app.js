@@ -5,7 +5,7 @@
   const cardsRoot = document.getElementById("cardGrid");
   const stage = document.getElementById("stage");
 
-  const SCREENS = ["ecology", "economy", "biology", "globe"];
+  const SCREENS = ["ecology", "economy", "biology", "pollution", "globe"];
   let currentScreen = "ecology";
   let mixGlobe = false;
   // per-mode zoom (1.1)
@@ -36,8 +36,8 @@
     if (name !== "globe" && updateCards.setScreen) updateCards.setScreen(name);
     if (updateCards.refreshLang) { /* noop */ }
     saveScreen();
-    // auto-zoom for economy: when entering Economy, zoom timeline to 1850 if auto-zoom enabled
-    if (name === "economy" && prev !== "economy" &&
+    // auto-zoom for economy: when entering, zoom timeline to 1850 if auto-zoom enabled
+    if (name === "economy" && prev !== name &&
         typeof timelineApi !== "undefined" && timelineApi && timelineApi.setZoomed &&
         (!timelineApi.getAutoZoom || timelineApi.getAutoZoom())) {
       timelineApi.setZoomed(true);
@@ -48,7 +48,7 @@
   function saveScreen() { try { settings.set("screen", currentScreen); } catch (_) {} }
   function currentCardScreenFallback() {
     const cur = cardsRoot && cardsRoot.dataset.screen;
-    if (cur === "economy" || cur === "biology") return cur;
+    if (cur === "economy" || cur === "biology" || cur === "pollution") return cur;
     return "ecology";
   }
   screenButtons.forEach(btn => btn.addEventListener("click", () => setScreen(btn.dataset.screen)));
@@ -236,7 +236,13 @@
   const initialScreen = SCREENS.indexOf(s.screen) !== -1 ? s.screen : (pendingSettingsScreen || "ecology");
   setScreen(initialScreen);
 
-  window.PlanetMini.refreshCards = function () { if (updateCards.refreshLang) updateCards.refreshLang(); if (timelineApi.refreshLang) timelineApi.refreshLang(); renderAvatarUpload(); };
+  window.PlanetMini.refreshCards = function () {
+    if (updateCards.refreshLang) updateCards.refreshLang();
+    if (timelineApi.refreshLang) timelineApi.refreshLang();
+    if (globeApp.state.lists && globeApp.state.lists.refresh) globeApp.state.lists.refresh();
+    renderAvatarUpload();
+    if (typeof renderCivilizationAvatarUpload === "function") renderCivilizationAvatarUpload();
+  };
   // re-apply language-sensitive views once i18n is set
   if (updateCards.refreshLang) updateCards.refreshLang();
   if (timelineApi.refreshLang) timelineApi.refreshLang();
@@ -274,6 +280,7 @@
         reader.onload = function () {
           window.PlanetMini.longLivedImages.set(key, String(reader.result || ""));
           if (window.PlanetMini.longLivedImages.apply) window.PlanetMini.longLivedImages.apply(cardsRoot || document);
+          if (globeApp.state.lists && globeApp.state.lists.refresh) globeApp.state.lists.refresh();
           renderAvatarUpload();
         };
         reader.readAsDataURL(file);
@@ -286,10 +293,62 @@
           window.PlanetMini.longLivedImages.set(key, "");
           if (window.PlanetMini.longLivedImages.apply) window.PlanetMini.longLivedImages.apply(cardsRoot || document);
         }
+        if (globeApp.state.lists && globeApp.state.lists.refresh) globeApp.state.lists.refresh();
         renderAvatarUpload();
       });
     });
   }
+  // ---- avatar upload in settings (civilization places) ----
+  const civAvatarHost = document.getElementById("civilizationAvatarUpload");
+  function renderCivilizationAvatarUpload() {
+    if (!civAvatarHost) return;
+    const CI = window.PlanetMini.civilizationImages;
+    const D = Array.isArray(window.CIVILIZATION_PLACES_DATA) ? window.CIVILIZATION_PLACES_DATA : [];
+    const imgs = (CI && CI.get()) || {};
+    const ru = i18n && i18n.getLang() === "ru";
+    const clearLabel = i18n ? i18n.t("setting.avatar.clear") : "Clear";
+    civAvatarHost.innerHTML = D.map(function (o) {
+      const name = ru ? (o.nameRu || o.name) : (o.name || o.nameRu);
+      const src = imgs[o.key] || o.image || "";
+      const safeName = String(name).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      const safeSrc = src ? String(src).replace(/&/g, "&amp;").replace(/"/g, "&quot;") : PLACEHOLDER;
+      return '<div class="avatar-row" data-civ-avatar-row="' + o.key + '">' +
+        '<img class="avatar-preview" data-civ-avatar-preview="' + o.key + '" src="' + safeSrc + '" alt="">' +
+        '<div class="avatar-meta"><div class="avatar-name">' + safeName + '</div><div class="avatar-key">' + o.key + '</div></div>' +
+        '<div class="avatar-actions">' +
+          '<input type="file" accept="image/*" data-civ-avatar-file="' + o.key + '">' +
+          '<button type="button" class="avatar-clear" data-civ-avatar-clear="' + o.key + '">' + clearLabel + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+    civAvatarHost.querySelectorAll("[data-civ-avatar-file]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        const key = inp.getAttribute("data-civ-avatar-file");
+        const file = inp.files && inp.files[0];
+        if (!file || !window.PlanetMini.civilizationImages) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          window.PlanetMini.civilizationImages.set(key, String(reader.result || ""));
+          if (globeApp.state.lists && globeApp.state.lists.refresh) globeApp.state.lists.refresh();
+          renderCivilizationAvatarUpload();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+    civAvatarHost.querySelectorAll("[data-civ-avatar-clear]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const key = btn.getAttribute("data-civ-avatar-clear");
+        if (window.PlanetMini.civilizationImages) {
+          window.PlanetMini.civilizationImages.set(key, "");
+        }
+        if (globeApp.state.lists && globeApp.state.lists.refresh) globeApp.state.lists.refresh();
+        renderCivilizationAvatarUpload();
+      });
+    });
+  }
+
   if (i18n && i18n.onChange) i18n.onChange(renderAvatarUpload);
+  if (i18n && i18n.onChange) i18n.onChange(renderCivilizationAvatarUpload);
   renderAvatarUpload();
+  renderCivilizationAvatarUpload();
 })();

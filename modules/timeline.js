@@ -67,7 +67,7 @@
       }
     } catch (_) {}
 
-    let year = MAX_YEAR;
+    let year = MIN_YEAR;
     let zoomed = false;
     let timer = null;
     let autoZoom = options.autoZoom !== false;
