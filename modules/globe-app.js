@@ -20,7 +20,8 @@
     ready: false,
     currentScreen: "ecology",
     autoRotate: 0,        // 0 = off, (0..2]; 1 = very slow, 2 = slow
-    dragging: false
+    dragging: false,
+    focusActive: false
   };
 
   function cityWord(count) {
@@ -170,6 +171,140 @@
     updateCaption();
   }
 
+  // ---- focus line / rotate-to-object on hover ----
+  let focusTarget = null; // { lat, lon, kind, el }
+  let focusRaf = 0;
+  let focusAnim = null;
+  let focusLineVisible = false;
+
+  function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3) / 2; }
+
+  function shortestAngleDelta(from, to) {
+    let d = to - from;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  function stopFocusAnim() {
+    if (focusRaf) { cancelAnimationFrame(focusRaf); focusRaf = 0; }
+    focusAnim = null;
+  }
+
+  function hideFocusLine() {
+    const svg = $("globeFocusLine");
+    if (svg) svg.classList.remove("is-visible");
+    focusLineVisible = false;
+  }
+
+  function globePointToStage(lat, lon) {
+    if (!state.globe) return null;
+    const p = state.globe.project(lat, lon);
+    const canvas = $("globe");
+    const stage = $("globeStage");
+    if (!canvas || !stage) return null;
+    const crect = canvas.getBoundingClientRect();
+    const srect = stage.getBoundingClientRect();
+    return {
+      x: crect.left - srect.left + (p.x / state.globe.size) * crect.width,
+      y: crect.top - srect.top + (p.y / state.globe.size) * crect.height,
+      z: p.z
+    };
+  }
+
+  function getDetailAnchor(el, kind) {
+    if (!el) return null;
+    const detail = el.querySelector(".globe-list-detail");
+    if (!detail) return null;
+    const rect = detail.getBoundingClientRect();
+    const stage = $("globeStage");
+    if (!stage || (rect.width === 0 && rect.height === 0)) return null;
+    const srect = stage.getBoundingClientRect();
+    const y = rect.top - srect.top + rect.height / 2;
+    // Longlived (left panel): line goes to the right, toward planet. Civilization (right): to the left.
+    const x = (kind === "history")
+      ? (rect.left - srect.left)
+      : (rect.right - srect.left);
+    return { x, y };
+  }
+
+  function updateFocusLine() {
+    const svg = $("globeFocusLine");
+    const line = $("globeFocusLinePath");
+    if (!focusTarget || !svg || !line || !state.globe) { hideFocusLine(); return; }
+    const anchor = getDetailAnchor(focusTarget.el, focusTarget.kind);
+    const pt = globePointToStage(focusTarget.lat, focusTarget.lon);
+    if (!anchor || !pt || pt.z <= 0.02) { hideFocusLine(); return; }
+    line.setAttribute("x1", anchor.x.toFixed(1));
+    line.setAttribute("y1", anchor.y.toFixed(1));
+    line.setAttribute("x2", pt.x.toFixed(1));
+    line.setAttribute("y2", pt.y.toFixed(1));
+    svg.classList.add("is-visible");
+    focusLineVisible = true;
+  }
+
+  function targetYawFor(latDeg, lonDeg, kind) {
+    const lat = latDeg * Math.PI / 180;
+    const lon = lonDeg * Math.PI / 180;
+    // Slightly right of center for longlived (left panel) / slightly left for civilization (right panel)
+    const offset = kind === "history" ? -0.18 : 0.18;
+    const cosLat = Math.max(0.2, Math.cos(lat));
+    const sinTarget = Math.max(-0.85, Math.min(0.85, offset / cosLat));
+    return lon - Math.asin(sinTarget);
+  }
+
+  function animateYawTo(targetYaw) {
+    if (!state.globe) return;
+    stopFocusAnim();
+    const from = state.globe.getYaw();
+    const delta = shortestAngleDelta(from, targetYaw);
+    const dist = Math.abs(delta);
+    if (dist < 0.0005) {
+      updateFocusLine();
+      return;
+    }
+    const duration = Math.max(450, Math.min(1400, 450 + dist * 350));
+    const start = performance.now();
+    focusAnim = { from, to: from + delta, start, duration };
+    const step = (now) => {
+      if (!focusAnim || !state.globe) return;
+      const t = Math.min(1, (now - focusAnim.start) / focusAnim.duration);
+      const e = easeInOutCubic(t);
+      state.globe.setYaw(focusAnim.from + (focusAnim.to - focusAnim.from) * e);
+      state.globe.draw();
+      if (state.cities) state.cities.draw(state.currentYear);
+      updateFocusLine();
+      if (t < 1) {
+        focusRaf = requestAnimationFrame(step);
+      } else {
+        focusAnim = null;
+        focusRaf = 0;
+        updateFocusLine();
+      }
+    };
+    focusRaf = requestAnimationFrame(step);
+  }
+
+  function handleListHover(item, kind, el) {
+    if (!item || typeof item.lat !== "number" || typeof item.lon !== "number") return;
+    focusTarget = { lat: item.lat, lon: item.lon, kind: kind, el: el };
+    state.focusActive = true;
+    const targetYaw = targetYawFor(item.lat, item.lon, kind);
+    animateYawTo(targetYaw);
+    // draw line after layout/hover CSS applies
+    requestAnimationFrame(() => updateFocusLine());
+  }
+
+  function handleListLeave(item, kind, el) {
+    // only clear if leaving the current target
+    if (focusTarget && focusTarget.el === el) {
+      focusTarget = null;
+      state.focusActive = false;
+      stopFocusAnim();
+      hideFocusLine();
+    }
+  }
+
   function init(options) {
     options = options || {};
     const canvas = $("globe");
@@ -212,7 +347,9 @@
 
     state.lists = window.PlanetGlobeLists.create({
       longlivedContainer: $("longlivedPanel"),
-      historyContainer: $("historyPanel")
+      historyContainer: $("historyPanel"),
+      onHover: handleListHover,
+      onLeave: handleListLeave
     });
 
     // popover + drag interactions
@@ -233,6 +370,10 @@
 
     canvas.addEventListener("pointerdown", event => {
       hidePopover();
+      focusTarget = null;
+      state.focusActive = false;
+      stopFocusAnim();
+      hideFocusLine();
       state.dragging = true;
       drag = {
         x: event.clientX,
@@ -328,7 +469,7 @@
     if (autoRotateRaf === 0) return;
     const dt = autoRotateLast ? Math.min(64, ts - autoRotateLast) : 16;
     autoRotateLast = ts;
-    if (state.autoRotate > 0 && !state.dragging && state.globe && state.ready) {
+    if (state.autoRotate > 0 && !state.dragging && !state.focusActive && state.globe && state.ready) {
       const speed = Math.max(0, Math.min(2, Number(state.autoRotate) || 0));
       if (speed > 0) {
         state.globe.setYaw(state.globe.getYaw() + speed * AUTO_ROTATE_BASE_RAD_PER_MS * dt);

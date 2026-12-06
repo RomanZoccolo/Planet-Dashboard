@@ -4,6 +4,8 @@ window.LIVING_LONG_LIVED_DATA = {
   organisms: [
     {
       key: "lomatia",
+      lat: -43.1,
+      lon: 146.5,
       name: "King's Lomatia",
       nameRu: "Королевская ломатия",
       type: "Lomatia tasmanica · clonal shrub",
@@ -19,6 +21,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "pando",
+      lat: 38.525,
+      lon: -111.75,
       name: "Pando",
       nameRu: "Пандо",
       type: "Populus tremuloides · clonal aspen colony",
@@ -34,6 +38,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "jurupaOak",
+      lat: 34.033,
+      lon: -117.4,
       name: "Jurupa Oak",
       nameRu: "Дуб Юрупа",
       type: "Quercus palmeri · clonal colony",
@@ -49,6 +55,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "posidonia",
+      lat: 38.8,
+      lon: 1.4,
       name: "Posidonia oceanica meadow",
       nameRu: "Посидония океаническая",
       type: "Posidonia oceanica · clonal seagrass",
@@ -64,6 +72,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "kingClone",
+      lat: 34.42,
+      lon: -116.46,
       name: "King Clone",
       nameRu: "King Clone",
       type: "Larrea tridentata · clonal creosote ring",
@@ -79,6 +89,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "oldTjikko",
+      lat: 61.583,
+      lon: 12.667,
       name: "Old Tjikko",
       nameRu: "Старый Тикко",
       type: "Picea abies · clonal root system",
@@ -94,6 +106,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "granAbuelo",
+      lat: -40.17,
+      lon: -73.47,
       name: "Alerce Milenario (Gran Abuelo)",
       nameRu: "Гран-Абуэло (Alerce Milenario)",
       type: "Fitzroya cupressoides · individual tree",
@@ -109,6 +123,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "humongous",
+      lat: 44.416,
+      lon: -118.109,
       name: "Humongous Fungus",
       nameRu: "«Гумонгус»",
       type: "Armillaria ostoyae · fungal genet",
@@ -124,6 +140,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "methuselah",
+      lat: 37.379,
+      lon: -118.161,
       name: "Methuselah",
       nameRu: "Мафусаил",
       type: "Pinus longaeva · individual tree",
@@ -139,6 +157,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "blackCoral",
+      lat: 21.0,
+      lon: -156.8,
       name: "Deep-water black coral",
       nameRu: "Глубоководный чёрный коралл",
       type: "Leiopathes sp. · colonial animal",
@@ -154,6 +174,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "sarvAbarkuh",
+      lat: 31.122,
+      lon: 53.25,
       name: "Sarv-e Abarkuh",
       nameRu: "Сарв-э-Абарку",
       type: "Cupressus sempervirens · individual tree",
@@ -169,6 +191,8 @@ window.LIVING_LONG_LIVED_DATA = {
     },
     {
       key: "sriMahaBodhi",
+      lat: 8.345,
+      lon: 80.397,
       name: "Jaya Sri Maha Bodhi",
       nameRu: "Шри-Маха-Бодхи",
       type: "Ficus religiosa · individual tree",

@@ -305,7 +305,9 @@
       value: row.level_m,
       lower: Number.isFinite(row.sigma_m) ? row.level_m - row.sigma_m : undefined,
       upper: Number.isFinite(row.sigma_m) ? row.level_m + row.sigma_m : undefined,
-      approximate: row.approximate
+      // Global sea level chart must render as one fully solid line;
+      // do not split reconstruction/interpolation periods into dashed segments.
+      approximate: false
     }));
   }
   function iceAreaRows() {

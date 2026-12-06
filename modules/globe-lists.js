@@ -55,7 +55,9 @@
         // details shown on hover
         detail: ru ? (o.typeRu || o.type || "") : (o.type || o.typeRu || ""),
         location: ru ? (o.locationRu || o.location || "") : (o.location || o.locationRu || ""),
-        birthYear: o.birthYear
+        birthYear: o.birthYear,
+        lat: o.lat,
+        lon: o.lon
       };
     });
   }
@@ -77,7 +79,9 @@
         yearEnd: o.yearEnd == null ? null : o.yearEnd,
         detail: ru ? (o.noteRu || o.note || "") : (o.note || o.noteRu || ""),
         location: "",
-        birthYear: null
+        birthYear: null,
+        lat: o.lat,
+        lon: o.lon
       };
     });
   }
@@ -113,6 +117,8 @@
     const container = options.container;
     const getItems = options.getItems;
     const kind = options.kind || "generic"; // "longlived" | "history"
+    const onHover = options.onHover || null;
+    const onLeave = options.onLeave || null;
     let currentYear = null;
     let enabled = options.enabled !== false;
     let lastFullSig = "";
@@ -193,17 +199,15 @@
       detail.style.display = hover ? "" : "none";
 
       if (kind === "history") {
-        // left-to-right on hover: age - description - name
-        name.appendChild(ageEl);
-        name.appendChild(document.createTextNode(" "));
+        // left-to-right on hover: description - date/age - name
         name.appendChild(detail);
+        name.appendChild(ageEl);
         name.appendChild(document.createTextNode(" "));
         name.appendChild(nameText);
       } else {
         name.appendChild(nameText);
         name.appendChild(document.createTextNode(" "));
         name.appendChild(ageEl);
-        name.appendChild(document.createTextNode(" "));
         name.appendChild(detail);
       }
 
@@ -229,6 +233,14 @@
       body.className = "globe-list-body";
       body.appendChild(buildNameLine(item, year));
       el.appendChild(body);
+
+      el.addEventListener("mouseenter", function () {
+        if (onHover) onHover(item, kind, el);
+      });
+      el.addEventListener("mouseleave", function () {
+        if (onLeave) onLeave(item, kind, el);
+      });
+
       return el;
     }
 
@@ -368,13 +380,17 @@
       container: options.longlivedContainer || $("longlivedPanel"),
       getItems: longLivedItems,
       kind: "longlived",
-      enabled: options.longlivedEnabled !== false
+      enabled: options.longlivedEnabled !== false,
+      onHover: options.onHover || null,
+      onLeave: options.onLeave || null
     });
     const history = createPanel({
       container: options.historyContainer || $("historyPanel"),
       getItems: civilizationItems,
       kind: "history",
-      enabled: options.historyEnabled !== false
+      enabled: options.historyEnabled !== false,
+      onHover: options.onHover || null,
+      onLeave: options.onLeave || null
     });
 
     function render(year) {

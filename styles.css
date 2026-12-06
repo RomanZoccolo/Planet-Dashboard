@@ -675,7 +675,7 @@ body.list-push-up .civilizations-panel{flex-direction:column-reverse;justify-con
   color:#98a39a;
   white-space:nowrap;
   position:relative;z-index:3;
-  margin-left:6px;
+  margin:0 6px;
 }
 .globe-list-item:hover .globe-list-detail{
   display:inline;
@@ -732,6 +732,18 @@ body.list-push-up .civilizations-panel{flex-direction:column-reverse;justify-con
 /* hide items when collapsed */
 .longlived-panel.is-collapsed .globe-list-item,
 .history-panel.is-collapsed .globe-list-item{display:none !important;}
+
+/* focus line from list item to globe point */
+.globe-focus-line{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:7;overflow:visible;display:none;
+}
+.globe-focus-line.is-visible{display:block;}
+.globe-focus-line line{
+  stroke:rgba(210,220,200,0.55);
+  stroke-width:1;
+  stroke-linecap:round;
+}
 
 /* right-side (history fragments) is mirrored: image flush to the right edge */
 .history-panel .globe-list-item{
