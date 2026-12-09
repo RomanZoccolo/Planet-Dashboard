@@ -477,5 +477,30 @@
   <script src="modules/settings.js"></script>
   <script src="modules/admin.js"></script>
   <script src="modules/app.js"></script>
+  <div id="browserNotice" class="browser-notice" hidden>
+    <div class="browser-notice-card" role="dialog" aria-modal="false" aria-label="Browser recommendation">
+      <p class="browser-notice-text">For the best experience, Firefox or Chrome/Chromium is recommended.</p>
+      <button id="browserNoticeClose" class="browser-notice-close" type="button" aria-label="Close">OK</button>
+    </div>
+  </div>
+  <script>
+  (function () {
+    try {
+      var ua = navigator.userAgent || '';
+      var isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|OPiOS|FxiOS|Firefox|Android/i.test(ua);
+      var isOld = (typeof Symbol === 'undefined') || !Array.prototype.find || !window.Promise || !window.CSS || !CSS.supports;
+      if (!isSafari && !isOld) return;
+      if (sessionStorage.getItem('planet-browser-notice-dismissed') === '1') return;
+      var el = document.getElementById('browserNotice');
+      var btn = document.getElementById('browserNoticeClose');
+      if (!el) return;
+      el.hidden = false;
+      if (btn) btn.addEventListener('click', function () {
+        el.hidden = true;
+        try { sessionStorage.setItem('planet-browser-notice-dismissed', '1'); } catch (e) {}
+      });
+    } catch (e) {}
+  })();
+  </script>
 </body>
 </html>
