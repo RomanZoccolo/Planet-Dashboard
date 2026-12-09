@@ -466,22 +466,39 @@
       });
     });
   }
-  // ---- welcome overlay (first launch) ----
+  // ---- welcome overlay (first launch) + loading indicator ----
   const welcomeOverlay = document.getElementById("welcomeOverlay");
   const welcomeClose = document.getElementById("welcomeClose");
   const WELCOME_KEY = "planet-welcome-seen-v1";
+  function isWelcomeSeen() {
+    try { return localStorage.getItem(WELCOME_KEY) === "1"; } catch (_) { return false; }
+  }
   function closeWelcome() {
     if (!welcomeOverlay) return;
     welcomeOverlay.hidden = true;
+    welcomeOverlay.classList.remove("loading-only");
     try { localStorage.setItem(WELCOME_KEY, "1"); } catch (_) {}
   }
   if (welcomeOverlay) {
-    let seen = false;
-    try { seen = localStorage.getItem(WELCOME_KEY) === "1"; } catch (_) {}
-    if (!seen) welcomeOverlay.hidden = false;
+    // Shown early by inline script in index.html. Keep full card only on first launch.
+    welcomeOverlay.hidden = false;
+    if (isWelcomeSeen()) welcomeOverlay.classList.add("loading-only");
   }
   if (welcomeClose) welcomeClose.addEventListener("click", closeWelcome);
   if (welcomeOverlay) welcomeOverlay.addEventListener("click", (e) => { if (e.target === welcomeOverlay) closeWelcome(); });
+
+  function hideLoadingStatus() {
+    const status = document.getElementById("appLoadingStatus");
+    if (status) status.hidden = true;
+    if (welcomeOverlay && welcomeOverlay.classList.contains("loading-only")) {
+      welcomeOverlay.hidden = true;
+      welcomeOverlay.classList.remove("loading-only");
+    }
+  }
+  window.addEventListener("load", () => {
+    // Give final paint/layout a tick so the indicator covers initial render work.
+    requestAnimationFrame(() => requestAnimationFrame(hideLoadingStatus));
+  }, { once: true });
 
   // ---- keyboard controls ----
   function isTypingTarget(el) {

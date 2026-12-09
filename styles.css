@@ -1011,6 +1011,20 @@ body[data-card-style="soft"] .north-panel {
 .welcome-close{position:absolute;top:8px;right:10px;background:none;border:none;color:#bdb89a;font-size:22px;line-height:1;cursor:pointer;padding:4px}
 .welcome-close:hover{color:#fff}
 .welcome-title{margin:0 0 14px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#f0ead0}
+
+/* Loading / first-paint welcome */
+.app-loading-status{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);color:#bdb89a;font:10px var(--mono);letter-spacing:.04em}
+.app-loading-status[hidden]{display:none !important}
+.app-loading-spinner{width:12px;height:12px;border-radius:50%;border:1px solid rgba(197,181,109,.25);border-top-color:#d6c879;animation:app-spin .8s linear infinite;flex:0 0 auto}
+@keyframes app-spin{to{transform:rotate(360deg)}}
+.welcome-overlay.loading-only .welcome-close,
+.welcome-overlay.loading-only .welcome-title,
+.welcome-overlay.loading-only .welcome-sub,
+.welcome-overlay.loading-only .welcome-text,
+.welcome-overlay.loading-only .kbd-diagram,
+.welcome-overlay.loading-only .welcome-controls{display:none !important}
+.welcome-overlay.loading-only .welcome-card{min-width:220px;max-width:280px;padding:18px 20px}
+.welcome-overlay.loading-only .app-loading-status{margin:0;padding-top:0;border-top:none;justify-content:center}
 .welcome-keys{display:grid;gap:10px}
 .welcome-key-row{display:flex;align-items:center;gap:12px;font-size:13px;color:#d8d2b8}
 .keycap{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:7px;border:1px solid rgba(233,235,221,.35);background:rgba(255,255,255,.04);color:#f4f2e9;font:600 13px ui-monospace, SFMono-Regular, Menlo, monospace;box-shadow:0 2px 0 rgba(255,255,255,.08)}
