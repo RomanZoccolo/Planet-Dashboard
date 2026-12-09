@@ -211,6 +211,39 @@
       if (updateCards && updateCards.refresh) updateCards.refresh();
       if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
     },
+    onHoverDimOthers(value) {
+      window.PlanetMini.hoverDimOthers = !!value;
+      const focusBtn = document.getElementById("focusModeButton");
+      if (focusBtn) focusBtn.setAttribute("aria-pressed", String(!!value));
+      if (!value) {
+        document.querySelectorAll('.is-dimmed-by-hover').forEach(el => el.classList.remove('is-dimmed-by-hover'));
+        const grid = document.getElementById('cardGrid');
+        if (grid) grid.classList.remove('has-hover-dim');
+      }
+      // Keep hover connections behavior consistent with current state.
+      if (updateCards && updateCards.refreshConnections) updateCards.refreshConnections();
+    },
+    onHoverShowConnections(value) {
+      window.PlanetMini.hoverShowConnections = !!value;
+      if (!value) {
+        const svg = document.querySelector('.card-connections');
+        if (svg) svg.classList.remove('is-hover-dim');
+      }
+      if (updateCards && updateCards.refreshConnections) updateCards.refreshConnections();
+    },
+    onHoverDimOpacity(value) {
+      const n = Math.max(0, Math.min(100, Number(value)));
+      window.PlanetMini.hoverDimOpacity = n;
+      document.documentElement.style.setProperty('--card-dim-opacity', (Number.isFinite(n) ? n / 100 : 0.22).toFixed(2));
+    },
+    onHoverHighlight(value) {
+      const n = Math.max(0, Math.min(100, Number(value)));
+      window.PlanetMini.hoverHighlight = n;
+      const t = (Number.isFinite(n) ? n / 100 : 0).toFixed(2);
+      document.documentElement.style.setProperty('--card-hover-highlight', t);
+      document.documentElement.style.setProperty('--card-hover-border', (0.18 + n * 0.0078).toFixed(2));
+      document.documentElement.style.setProperty('--card-hover-glow', (n * 0.0042).toFixed(2));
+    },
     onShowCardAlarm(value) {
       window.PlanetChartOptions = window.PlanetChartOptions || {};
       window.PlanetChartOptions.showCardAlarm = !!value;
@@ -336,6 +369,8 @@
   document.body.classList.toggle("show-card-codes", !!s.showCodes);
   document.body.dataset.connColor = s.connColor === "gold" ? "gold" : "white";
   window.PlanetMini.showConnections = !!s.showConnections;
+  window.PlanetMini.hoverDimOthers = !!s.hoverDimOthers;
+  window.PlanetMini.hoverShowConnections = !!s.hoverShowConnections;
   mixGlobe = !!s.mixGlobe;
   globeModeZoom = (Number(s.globeZoom) || 100) / 100;
   mixZoom = (Number(s.mixGlobeZoom) || 100) / 100;
@@ -347,6 +382,19 @@
   civMix = !!s.civilizationsMix;
   document.body.classList.toggle("list-push-up", !!s.listPushUp);
   document.body.style.setProperty("--list-max-height", "calc(100% + " + (Number(s.listCeiling) || 0) + "px)");
+
+  // focus mode top-bar button (independent toggle)
+  const focusModeButton = document.getElementById("focusModeButton");
+  function syncFocusButton() {
+    if (focusModeButton) focusModeButton.setAttribute("aria-pressed", String(!!window.PlanetMini.hoverDimOthers));
+  }
+  if (focusModeButton) {
+    focusModeButton.addEventListener("click", () => {
+      settings.set("hoverDimOthers", !window.PlanetMini.hoverDimOthers);
+      syncFocusButton();
+    });
+  }
+  syncFocusButton();
 
   // language
   const initialLang = s.lang === "ru" ? "ru" : "en";

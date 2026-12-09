@@ -265,6 +265,28 @@
       const src = m[k] || defaultLongLivedImage(k);
       if (src) { img.src = src; img.hidden = false; if (img.parentElement) img.parentElement.classList.add("has-img"); }
       else { img.removeAttribute("src"); img.hidden = true; if (img.parentElement) img.parentElement.classList.remove("has-img"); }
+
+      // Attach hover handlers once for avatar scaling + dimming siblings.
+      if (img.dataset.hoverBound === "1") return;
+      img.dataset.hoverBound = "1";
+      const avatar = img.closest(".longlived-avatar");
+      const row = img.closest(".longlived-row");
+      const list = img.closest(".longlived-list");
+      if (!avatar || !row || !list) return;
+      avatar.addEventListener("pointerenter", function (e) {
+        if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+        list.classList.add("has-avatar-hover");
+        list.querySelectorAll(".longlived-row.is-avatar-hover").forEach(function (n) { n.classList.remove("is-avatar-hover"); });
+        row.classList.add("is-avatar-hover");
+      });
+      avatar.addEventListener("pointerleave", function (e) {
+        if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+        const to = e.relatedTarget;
+        const toAvatar = to && to.closest ? to.closest(".longlived-avatar") : null;
+        if (toAvatar && list.contains(toAvatar)) return;
+        row.classList.remove("is-avatar-hover");
+        if (!list.querySelector(".longlived-row.is-avatar-hover")) list.classList.remove("has-avatar-hover");
+      });
     });
   }
 

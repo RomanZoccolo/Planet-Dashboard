@@ -18,6 +18,10 @@
     showChartYValues: false,
     showChartGrid: false,
     hoverChartDetails: true,
+    hoverDimOthers: false,
+    hoverShowConnections: true,
+    hoverDimOpacity: 7,
+    hoverHighlight: 68,
     showCardAlarm: true,
     showCardWarning: true,
     connColor: "gold",
@@ -101,6 +105,10 @@
       if (typeof src.showChartYValues === "boolean") state.showChartYValues = src.showChartYValues;
       if (typeof src.showChartGrid === "boolean") state.showChartGrid = src.showChartGrid;
       if (typeof src.hoverChartDetails === "boolean") state.hoverChartDetails = src.hoverChartDetails;
+      if (typeof src.hoverDimOthers === "boolean") state.hoverDimOthers = src.hoverDimOthers;
+      if (typeof src.hoverShowConnections === "boolean") state.hoverShowConnections = src.hoverShowConnections;
+      if (typeof src.hoverDimOpacity === "number") state.hoverDimOpacity = src.hoverDimOpacity;
+      if (typeof src.hoverHighlight === "number") state.hoverHighlight = src.hoverHighlight;
       if (typeof src.showCardAlarm === "boolean") state.showCardAlarm = src.showCardAlarm;
       if (typeof src.showCardWarning === "boolean") state.showCardWarning = src.showCardWarning;
       if (typeof src.connColor === "string") state.connColor = src.connColor;
@@ -178,6 +186,10 @@
     state.listPushUp = state.listPushUp !== false;
       state.showCodes = !!state.showCodes;
       state.showConnections = !!state.showConnections;
+      state.hoverDimOthers = !!state.hoverDimOthers;
+      state.hoverShowConnections = !!state.hoverShowConnections;
+      state.hoverDimOpacity = clamp(state.hoverDimOpacity, DEFAULTS.hoverDimOpacity, 0, 100);
+      state.hoverHighlight = clamp(state.hoverHighlight, DEFAULTS.hoverHighlight, 0, 100);
       state.mixGlobe = !!state.mixGlobe;
 
       // ---- sync UI ----
@@ -208,6 +220,10 @@
       setChecked("toggleChartYValues", state.showChartYValues);
       setChecked("toggleChartGrid", state.showChartGrid);
       setChecked("toggleHoverChartDetails", state.hoverChartDetails);
+      setChecked("toggleHoverDimOthers", state.hoverDimOthers);
+      setChecked("toggleHoverConnections", state.hoverShowConnections);
+      setVal("hoverDimOpacityRange", state.hoverDimOpacity); setText("hoverDimOpacityValue", String(state.hoverDimOpacity));
+      setVal("hoverHighlightRange", state.hoverHighlight); setText("hoverHighlightValue", String(state.hoverHighlight));
       setChecked("toggleCardAlarm", state.showCardAlarm);
       setChecked("toggleCardWarning", state.showCardWarning);
       setChecked("toggleCardCodes", state.showCodes);
@@ -239,6 +255,10 @@
       if (options.onShowChartYValues) options.onShowChartYValues(state.showChartYValues);
       if (options.onShowChartGrid) options.onShowChartGrid(state.showChartGrid);
       if (options.onHoverChartDetails) options.onHoverChartDetails(state.hoverChartDetails);
+      if (options.onHoverDimOthers) options.onHoverDimOthers(state.hoverDimOthers);
+      if (options.onHoverShowConnections) options.onHoverShowConnections(state.hoverShowConnections);
+      if (options.onHoverDimOpacity) options.onHoverDimOpacity(state.hoverDimOpacity);
+      if (options.onHoverHighlight) options.onHoverHighlight(state.hoverHighlight);
       if (options.onShowCardAlarm) options.onShowCardAlarm(state.showCardAlarm);
       if (options.onShowCardWarning) options.onShowCardWarning(state.showCardWarning);
       if (options.onPeriodPosition) options.onPeriodPosition(state.periodPosition);
@@ -286,6 +306,8 @@
     onChange("toggleChartYValues", "showChartYValues", el => el.checked);
     onChange("toggleChartGrid", "showChartGrid", el => el.checked);
     onChange("toggleHoverChartDetails", "hoverChartDetails", el => el.checked);
+    onChange("toggleHoverDimOthers", "hoverDimOthers", el => el.checked);
+    onChange("toggleHoverConnections", "hoverShowConnections", el => el.checked);
     onChange("toggleCardAlarm", "showCardAlarm", el => el.checked);
     onChange("toggleCardWarning", "showCardWarning", el => el.checked);
     onChange("periodPositionSelect", "periodPosition", el => el.value);
@@ -312,6 +334,8 @@
 
     onInput("atmosphereRange", "atmosphere");
     onInput("densityRange", "density");
+    onInput("hoverDimOpacityRange", "hoverDimOpacity");
+    onInput("hoverHighlightRange", "hoverHighlight");
     onInput("hueRange", "hue");
     onInput("forestRange", "forest");
     onInput("forestHueRange", "forestHue");

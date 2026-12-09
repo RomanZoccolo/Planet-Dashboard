@@ -28,6 +28,22 @@
         <button type="button" class="screen-tab" data-screen="north" aria-pressed="false" data-i18n="screen.north">Permafrost</button>
       </nav>
       <div class="topbar-right">
+        <button id="focusModeButton" class="text-button focus-mode-button" type="button" aria-pressed="false" aria-label="Focus mode" title="Focus mode" data-i18n-aria="focus.aria" data-i18n-title="focus.aria">
+          <span class="focus-mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+              <rect class="fm-dot fm-dot-1" x="1" y="1" width="2" height="2" rx="0.3"></rect>
+              <rect class="fm-dot fm-dot-2" x="5" y="1" width="2" height="2" rx="0.3"></rect>
+              <rect class="fm-dot fm-dot-3" x="9" y="1" width="2" height="2" rx="0.3"></rect>
+              <rect class="fm-dot fm-dot-4" x="1" y="5" width="2" height="2" rx="0.3"></rect>
+              <rect class="fm-dot fm-dot-5" x="5" y="5" width="2" height="2" rx="0.3"></rect>
+              <rect class="fm-dot fm-dot-6" x="9" y="5" width="2" height="2" rx="0.3"></rect>
+              <rect class="fm-dot fm-dot-7" x="1" y="9" width="2" height="2" rx="0.3"></rect>
+              <rect class="fm-dot fm-dot-8" x="5" y="9" width="2" height="2" rx="0.3"></rect>
+              <rect class="fm-dot fm-dot-9" x="9" y="9" width="2" height="2" rx="0.3"></rect>
+            </svg>
+          </span>
+          <span class="focus-mode-label" data-i18n="focus.label">Focus</span>
+        </button>
         <div class="license-wrap about-wrap">
           <button id="aboutButton" class="text-button" type="button" aria-expanded="false" aria-controls="aboutPanel" data-i18n="about.button">About</button>
           <div id="aboutPanel" class="settings-panel license-panel about-panel" hidden>
@@ -40,6 +56,7 @@
 
               <p class="about-subhead" data-i18n="about.method.heading">Methodology</p>
               <p data-i18n="about.method.text">Cards combine public scientific datasets and reconstructions. Long-run series are shown as representative anchor points for visualization (a prototype), not as full-resolution datasets. Approximations and uncertainty are marked (≈ / dashed lines, ranges where available), and sources are listed in each card’s info (i).</p>
+              <p data-i18n-html="about.method.ai">AI assistance was used to write the code, gather and integrate datasets, and selectively re-check the data.<br><br>Where data gaps occur, internal modelling is used to maintain continuity in the timeline. Approximate or modelled sections are indicated by dashed lines.<br><br>This is an experimental project by an author with experience creating scientific maps and charts. It is not affiliated with any scientific institution and has not undergone systematic scientific review.</p>
 
               <p class="about-subhead" data-i18n="about.license.heading">License</p>
               <p>© 2026 Roman Sokolov (<a href="https://romansokolov.com" target="_blank" rel="noopener">romansokolov.com</a>).</p>
@@ -84,6 +101,16 @@
             <label class="settings-item"><input id="toggleChartYValues" type="checkbox"> <span data-i18n="setting.chartYValues">Show Y-axis values on charts</span></label>
             <label class="settings-item"><input id="toggleChartGrid" type="checkbox"> <span data-i18n="setting.chartGrid">Show horizontal grid lines</span></label>
             <label class="settings-item"><input id="toggleHoverChartDetails" type="checkbox" checked> <span data-i18n="setting.hoverChartDetails">On card hover, show chart years, grid and Y values</span></label>
+            <label class="settings-item"><input id="toggleHoverDimOthers" type="checkbox"> <span data-i18n="setting.hoverDimOthers">Focus mode: dim other cards on hover</span></label>
+            <label class="settings-item"><input id="toggleHoverConnections" type="checkbox" checked> <span data-i18n="setting.hoverConnections">Show related-card connections on hover</span></label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.hoverDimOpacity">Dimmed cards opacity</span>: <output id="hoverDimOpacityValue">7</output>%</span>
+              <input id="hoverDimOpacityRange" type="range" min="0" max="100" step="1" value="7">
+            </label>
+            <label class="settings-item settings-item-col">
+              <span><span data-i18n="setting.hoverHighlight">Hovered card border highlight</span>: <output id="hoverHighlightValue">68</output></span>
+              <input id="hoverHighlightRange" type="range" min="0" max="100" step="1" value="68">
+            </label>
             <label class="settings-item"><input id="toggleCardAlarm" type="checkbox"> <span data-i18n="setting.cardAlarm">Card alarm (glow)</span></label>
             <label class="settings-item"><input id="toggleCardWarning" type="checkbox"> <span data-i18n="setting.cardWarning">Warning indicator</span></label>
             <label class="settings-item"><input id="toggleCardCodes" type="checkbox"> <span data-i18n="setting.codes">Show card codes</span></label>
@@ -450,8 +477,32 @@
         <div></div>
       </div>
 
-      <p class="welcome-text welcome-note" data-i18n-html="welcome.note">AI assistance was used to write the code, gather and integrate datasets, and selectively<br>re-check the data.<br><br>Where data gaps occur, internal modelling is used to maintain continuity in the timeline. Approximate or modelled sections are indicated by dashed lines.<br><br>This is an experimental project by an author with experience creating scientific maps and charts. It is not affiliated with any scientific institution and has not undergone systematic scientific review.</p>
-      <p class="welcome-site"><a href="https://romansokolov.com" target="_blank" rel="noopener">romansokolov.com</a></p>
+      <div class="welcome-controls">
+        <div class="about-control-row">
+          <span class="about-mock-button" aria-hidden="true">
+            <span class="focus-mode-icon">
+              <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+                <rect class="fm-dot fm-dot-1" x="1" y="1" width="2" height="2" rx="0.3"></rect>
+                <rect class="fm-dot fm-dot-2" x="5" y="1" width="2" height="2" rx="0.3"></rect>
+                <rect class="fm-dot fm-dot-3" x="9" y="1" width="2" height="2" rx="0.3"></rect>
+                <rect class="fm-dot fm-dot-4" x="1" y="5" width="2" height="2" rx="0.3"></rect>
+                <rect class="fm-dot fm-dot-5" x="5" y="5" width="2" height="2" rx="0.3"></rect>
+                <rect class="fm-dot fm-dot-6" x="9" y="5" width="2" height="2" rx="0.3"></rect>
+                <rect class="fm-dot fm-dot-7" x="1" y="9" width="2" height="2" rx="0.3"></rect>
+                <rect class="fm-dot fm-dot-8" x="5" y="9" width="2" height="2" rx="0.3"></rect>
+                <rect class="fm-dot fm-dot-9" x="9" y="9" width="2" height="2" rx="0.3"></rect>
+              </svg>
+            </span>
+            <span data-i18n="focus.label">Focus</span>
+          </span>
+          <span class="about-control-desc" data-i18n="about.controls.focus">Focuses on one card by dimming the others.</span>
+        </div>
+        <div class="about-control-row">
+          <span class="about-mock-info" aria-hidden="true">i</span>
+          <span class="about-control-desc" data-i18n="about.controls.info">Opens details and sources for a card.</span>
+        </div>
+      </div>
+
     </div>
   </div>
 

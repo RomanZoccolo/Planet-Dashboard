@@ -659,7 +659,7 @@
         '<p><span class="source-label">Данные:</span> HYDE 3.3/Our World in Data (исторические оценки), UN WPP 2024 (2024–2026, средний вариант).</p><p><span class="source-label">Примечание:</span> значения до статистической эпохи — модельные/реконструированные оценки.</p>'
       ),
       climate: section(
-        '<p>Температура меняется из-за естественных факторов (орбита Земли, вулканы, солнечная активность) и человеческих (парниковые газы от сжигания топлива, землепользование). Современное потепление в основном связано с ростом концентрации парниковых газов.</p>',
+        '<p>Быстрый рост глобальной температуры повышает риски экстремальной жары, засух и наводнений, таяния льдов и подъёма уровня моря, а также создаёт стресс для экосистем, продовольственных систем и здоровья людей. Температура меняется из-за естественных факторов (орбита Земли, вулканы, солнечная активность) и человеческих (парниковые газы от сжигания топлива, землепользование). Современное потепление в основном связано с ростом концентрации парниковых газов.</p>',
         '<p><span class="source-label">Данные:</span> Kaufman et al. Temp12k (голоцен, прокси), NOAA/NCEI (инструментальный ряд).</p><p><span class="source-label">Примечание:</span> Temp12k показан с полосой неопределённости; инструментальные значения — годовые аномалии.</p>'
       ),
       land: section(
@@ -671,7 +671,9 @@
         '<p><span class="source-label">Основной источник:</span> LegacyVegetation 1.0, Herzschuh et al. 2025, <i>Earth System Science Data</i> (DOI 10.5194/essd-17-2007-2025). Реконструкция растительного и древесного покрова Северного полушария по пыльцевым архивам за последние 14 тыс. лет (REVEALS, 2773 участка; Северная Америка, Европа, Азия; покрытие регионов неодинаково).</p><p><span class="source-label">Дополнительно:</span> European Forest Cover During the Past 12,000 Years (Zanon et al. 2018, PANGAEA 886656); Reading Palaeofire Database (Harrison et al. 2022, <i>ESSD</i>, DOI 10.5194/essd-14-1109-2022) — история природных и антропогенных пожаров по угольным записям.</p><p><span class="source-label">Современный якорь:</span> FAO Global Forest Resources Assessment 2025 (1990–2025) — глобальная площадь лесов как доля суши. Это другая метрика, чем NH-среднее древесного покрытия REVEALS, поэтому переход 1800–1990 показан пунктиром как мост.</p><p><span class="source-label">Примечание:</span> ряд на графике — усреднённая по временным интервалам оценка среднего древесного покрытия по доступным записям LegacyVegetation; это не глобальная площадь лесов в га.</p>'
       ),
       co2: section(
-        '<p>CO₂ растёт из-за сжигания ископаемого топлива, производства цемента и вырубки лесов. Часть выбросов поглощается океаном и экосистемами, но около половины накапливается в атмосфере, усиливая парниковый эффект.</p>',
+        '<p>Резкий рост CO₂ опасен прежде всего скоростью: климат, океаны и экосистемы не успевают адаптироваться. Избыток CO₂ усиливает парниковый эффект и потепление, а также ведёт к закислению океана; часть последствий (нагрев океана, таяние льдов и рост уровня моря) разворачивается десятилетиями и столетиями и долго сохраняется.</p>'
+        + '<p>Сам по себе CO₂ естественно менялся на геологических и климатических масштабах: углерод перераспределяется между атмосферой, океаном, биосферой и породами. В ледниково-межледниковых циклах концентрация менялась медленно, а в голоцене до индустриальной эпохи обычно держалась около ~260–280 ppm.</p>'
+        + '<p>Современный скачок связан с деятельностью человека — сжиганием ископаемого топлива, производством цемента и вырубкой лесов. Океан и экосистемы поглощают часть выбросов, но около половины накапливается в атмосфере.</p>',
         '<p><span class="source-label">Глубокая история:</span> Antarctic ice core composite, Bereiter et al. 2015 (1σ).</p><p><span class="source-label">1–1978:</span> Law Dome spline, MacFarling Meure 2006 / Etheridge 1996.</p><p><span class="source-label">1979–2026:</span> NOAA GML global annual mean; авг. 2026 — сезонно скорректированный тренд.</p>'
       ),
       methane: section(
@@ -857,7 +859,7 @@
         '<p><span class="source-label">Data:</span> HYDE 3.3/Our World in Data (historical estimates), UN WPP 2024 (2024–2026, medium variant).</p><p><span class="source-label">Note:</span> pre-statistical values are model/reconstructed estimates.</p>'
       ),
       climate: section(
-        '<p>Temperature changes with natural factors (Earth orbit, volcanoes, solar activity) and human factors (greenhouse gases from fossil fuels, land use). Recent warming is mainly driven by rising greenhouse gas concentrations.</p>',
+        '<p>Rapid global warming increases risks of heat extremes, droughts and floods, ice melt and sea-level rise, and puts stress on ecosystems, food systems, and human health. Temperature changes with natural factors (Earth orbit, volcanoes, solar activity) and human factors (greenhouse gases from fossil fuels, land use). Recent warming is mainly driven by rising greenhouse gas concentrations.</p>',
         '<p><span class="source-label">Data:</span> Kaufman et al. Temp12k (Holocene, proxies), NOAA/NCEI (instrumental record).</p><p><span class="source-label">Note:</span> Temp12k is shown with an uncertainty band; instrumental values are annual anomalies.</p>'
       ),
       land: section(
@@ -869,7 +871,9 @@
         '<p><span class="source-label">Primary source:</span> LegacyVegetation 1.0, Herzschuh et al. 2025, <i>Earth System Science Data</i> (DOI 10.5194/essd-17-2007-2025). Northern Hemisphere reconstruction of plant cover and total tree cover from pollen archives over the last 14 ka (REVEALS, 2773 records; North America, Europe, Asia; regional coverage is uneven).</p><p><span class="source-label">Additional:</span> European Forest Cover During the Past 12,000 Years (Zanon et al. 2018, PANGAEA 886656); Reading Palaeofire Database (Harrison et al. 2022, <i>ESSD</i>, DOI 10.5194/essd-14-1109-2022) — history of natural and anthropogenic fires from charcoal records.</p><p><span class="source-label">Modern anchor:</span> FAO Global Forest Resources Assessment 2025 (1990–2025) — global forest area as a share of land. This is a different metric than the NH mean REVEALS tree cover, so the 1800–1990 transition is shown as a dashed bridge.</p><p><span class="source-label">Note:</span> the chart series is a time-binned average of mean tree cover across available LegacyVegetation records; it is not global forest area in ha.</p>'
       ),
       co2: section(
-        '<p>CO₂ rises from burning fossil fuels, cement production, and deforestation. Oceans and ecosystems absorb part of emissions, but about half accumulates in the atmosphere, strengthening the greenhouse effect.</p>',
+        '<p>A rapid CO₂ rise is risky mainly because of its speed: climate, oceans, and ecosystems cannot adapt fast enough. Extra CO₂ strengthens the greenhouse effect and warming, and also drives ocean acidification; some impacts (ocean heat uptake, ice melt, and sea-level rise) unfold over decades to centuries and persist for a long time.</p>'
+        + '<p>CO₂ also varies naturally on geological and climate timescales as carbon shifts between the atmosphere, ocean, biosphere, and rocks. During glacial–interglacial cycles concentrations changed slowly, and through most of the preindustrial Holocene they stayed around ~260–280 ppm.</p>'
+        + '<p>The recent jump is driven by human activity — burning fossil fuels, cement production, and deforestation. Oceans and ecosystems absorb part of emissions, but about half accumulates in the atmosphere.</p>',
         '<p><span class="source-label">Deep history:</span> Antarctic ice core composite, Bereiter et al. 2015 (1σ).</p><p><span class="source-label">1–1978:</span> Law Dome spline, MacFarling Meure 2006 / Etheridge 1996.</p><p><span class="source-label">1979–2026:</span> NOAA GML global annual mean; Aug 2026 is a seasonally adjusted trend.</p>'
       ),
       methane: section(
@@ -1124,6 +1128,7 @@
     document.body.appendChild(connSvg);
     const connLines = connSvg.querySelector("[data-conn-lines]");
     const activeInfo = new Set();
+    let hoverDimKey = null;
 
     function clearConnections() { connLines.innerHTML = ""; }
     function cardRect(key) {
@@ -1252,14 +1257,81 @@
       }
       return pts;
     }
+    function connectedKeysFor(key) {
+      const out = new Set([key]);
+      EDGES.forEach(edge => {
+        const [a, b] = edge;
+        if (a === key) out.add(b);
+        if (b === key) out.add(a);
+      });
+      return out;
+    }
+
+    function hoverConnectionsAvailable() {
+      // Only sections that actually have connection edges (currently Ecology).
+      return currentSet === "ecology";
+    }
+
+    function applyHoverDim(key) {
+      hoverDimKey = key;
+      const focusMode = !!window.PlanetMini.hoverDimOthers;
+      // If focus mode is on but user is interacting with info ("i") on a card with connections,
+      // temporarily reveal connected cards for that card.
+      const focusInfoReveal = focusMode && !!(key && activeInfo.has(key));
+      const showHoverConnections = ((!focusMode && !!window.PlanetMini.hoverShowConnections && hoverConnectionsAvailable()) || focusInfoReveal);
+      const connected = (focusMode || showHoverConnections) ? connectedKeysFor(key) : null;
+      root.querySelectorAll("[data-card]").forEach(card => {
+        const k = card.dataset.card;
+        const isFocus = k === key;
+        const isConn = connected ? connected.has(k) : isFocus;
+        card.classList.toggle("is-hover-focus", isFocus);
+        // "related" styling when showing connections (including temporary focus+info reveal)
+        card.classList.toggle("is-hover-related", showHoverConnections && isConn && !isFocus);
+        // Focus mode: dim all except hovered unless revealing connected cards via info.
+        if (focusInfoReveal) {
+          card.classList.toggle("is-dimmed-by-hover", !isConn);
+        } else {
+          card.classList.toggle("is-dimmed-by-hover", (focusMode && !isFocus) || (showHoverConnections && !isConn));
+        }
+      });
+      root.classList.toggle("has-hover-dim", focusMode || showHoverConnections);
+      connSvg.classList.toggle("is-hover-dim", showHoverConnections);
+      drawConnections();
+    }
+
+    function clearHoverDim() {
+      if (!hoverDimKey) {
+        root.querySelectorAll(".is-dimmed-by-hover,.is-hover-focus,.is-hover-related").forEach(el => {
+          el.classList.remove("is-dimmed-by-hover", "is-hover-focus", "is-hover-related");
+        });
+        root.classList.remove("has-hover-dim");
+        connSvg.classList.remove("is-hover-dim");
+        return;
+      }
+      hoverDimKey = null;
+      root.querySelectorAll(".is-dimmed-by-hover,.is-hover-focus,.is-hover-related").forEach(el => {
+        el.classList.remove("is-dimmed-by-hover", "is-hover-focus", "is-hover-related");
+      });
+      root.classList.remove("has-hover-dim");
+      connSvg.classList.remove("is-hover-dim");
+      drawConnections();
+    }
+
     function drawConnections() {
       clearConnections();
-      if (!window.PlanetMini.showConnections) return;
+      const showInfoConns = !!window.PlanetMini.showConnections;
+      // Focus mode disables hover connections display, except temporary reveal while hovering/pinning info ("i").
+      const focusInfoReveal = !!(window.PlanetMini.hoverDimOthers && hoverDimKey && activeInfo.has(hoverDimKey));
+      const hoverConnectionsEnabled = (!window.PlanetMini.hoverDimOthers && !!window.PlanetMini.hoverShowConnections && hoverConnectionsAvailable());
+      const hoverKey = (((hoverConnectionsEnabled) || focusInfoReveal) && hoverDimKey) ? hoverDimKey : null;
+      if (!showInfoConns && !hoverKey) return;
       const pos = getGridPos();
       const drawn = new Set();
       EDGES.forEach(edge => {
         const [fromKey, toKey] = edge;
-        if (!activeInfo.has(fromKey) && !activeInfo.has(toKey)) return;
+        const byInfo = showInfoConns && (activeInfo.has(fromKey) || activeInfo.has(toKey));
+        const byHover = !!(hoverKey && (fromKey === hoverKey || toKey === hoverKey));
+        if (!byInfo && !byHover) return;
         const id = fromKey + "->" + toKey;
         if (drawn.has(id)) return;
         const ra = cardRect(fromKey), rb = cardRect(toKey);
@@ -1293,6 +1365,9 @@
       infoControllers.clear();
       pinnedKey = null;
       activeInfo.clear();
+      hoverDimKey = null;
+      root.classList.remove("has-hover-dim");
+      connSvg.classList.remove("is-hover-dim");
       clearConnections();
       root.querySelectorAll("[data-card]").forEach(card => {
         const key = card.dataset.card;
@@ -1305,17 +1380,32 @@
           show() {
             hideAll(key);
             main.hidden = true; info.hidden = false; btn.setAttribute("aria-pressed", "true");
-            activeInfo.clear(); activeInfo.add(key); drawConnections();
+            activeInfo.clear(); activeInfo.add(key);
+            // In focus mode, hovering/clicking "i" temporarily reveals connected cards.
+            if (window.PlanetMini.hoverDimOthers) applyHoverDim(key);
+            else drawConnections();
           },
           hide() {
             if (ctl.pinned) return;
             main.hidden = false; info.hidden = true; btn.setAttribute("aria-pressed", "false");
-            if (activeInfo.has(key)) { activeInfo.delete(key); drawConnections(); }
+            if (activeInfo.has(key)) { activeInfo.delete(key); }
+            if (window.PlanetMini.hoverDimOthers) {
+              if (hoverDimKey) applyHoverDim(hoverDimKey);
+              else clearHoverDim();
+            } else {
+              drawConnections();
+            }
           },
           unpinHide() {
             ctl.pinned = false; if (pinnedKey === key) pinnedKey = null;
             main.hidden = false; info.hidden = true; btn.setAttribute("aria-pressed", "false");
-            if (activeInfo.has(key)) { activeInfo.delete(key); drawConnections(); }
+            if (activeInfo.has(key)) { activeInfo.delete(key); }
+            if (window.PlanetMini.hoverDimOthers) {
+              if (hoverDimKey) applyHoverDim(hoverDimKey);
+              else clearHoverDim();
+            } else {
+              drawConnections();
+            }
           },
           forceHide() {
             ctl.pinned = false; if (pinnedKey === key) pinnedKey = null;
@@ -1335,8 +1425,20 @@
           if (on) card.dataset.hoverChartDetails = '1'; else delete card.dataset.hoverChartDetails;
           if (chartHost && currentState) charts.draw(chartHost, currentState);
         };
-        card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(true); });
-        card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setHover(false); });
+        card.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          setHover(true);
+          applyHoverDim(key);
+        });
+        card.addEventListener('pointerleave', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          setHover(false);
+          // Avoid flicker when moving directly to another card.
+          const to = e.relatedTarget;
+          const toCard = to && to.closest ? to.closest('[data-card]') : null;
+          if (toCard && root.contains(toCard)) return;
+          clearHoverDim();
+        });
         btn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") ctl.show(); });
         btn.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") ctl.hide(); });
         btn.addEventListener("focus", () => { if (!ctl.pinned) ctl.show(); });

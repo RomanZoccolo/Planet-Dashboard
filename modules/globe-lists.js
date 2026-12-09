@@ -88,7 +88,7 @@
 
   function panelTitle(kind) {
     const ru = lang() === "ru";
-    if (kind === "longlived") return "Living long-lived organisms";
+    if (kind === "longlived") return ru ? "Ныне живущие долгожители" : "Living long-lived organisms";
     if (kind === "history") return ru ? "Цивилизация" : "Civilization";
     return "";
   }
@@ -226,6 +226,20 @@
         img.alt = "";
         img.loading = "lazy";
         img.decoding = "async";
+        img.addEventListener("pointerenter", function (e) {
+          if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+          container.classList.add("has-image-hover");
+          Array.from(container.querySelectorAll(".globe-list-item.is-image-hover")).forEach(n => n.classList.remove("is-image-hover"));
+          el.classList.add("is-image-hover");
+        });
+        img.addEventListener("pointerleave", function (e) {
+          if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+          const to = e.relatedTarget;
+          const toImg = to && to.closest ? to.closest(".globe-list-image") : null;
+          if (toImg && container.contains(toImg)) return; // moving to another image in same list
+          el.classList.remove("is-image-hover");
+          container.classList.remove("has-image-hover");
+        });
         el.appendChild(img);
       }
 
@@ -350,6 +364,20 @@
         }
         ref = el.nextSibling;
       });
+
+      // Hover state can become stale after DOM reorder/rebuild during year ticks.
+      const hoveredImg = container.querySelector(".globe-list-image:hover");
+      if (hoveredImg) {
+        const hoveredItem = hoveredImg.closest(".globe-list-item");
+        Array.from(container.querySelectorAll(".globe-list-item.is-image-hover")).forEach(n => {
+          if (n !== hoveredItem) n.classList.remove("is-image-hover");
+        });
+        if (hoveredItem) hoveredItem.classList.add("is-image-hover");
+        container.classList.add("has-image-hover");
+      } else {
+        Array.from(container.querySelectorAll(".globe-list-item.is-image-hover")).forEach(n => n.classList.remove("is-image-hover"));
+        container.classList.remove("has-image-hover");
+      }
 
       lastFullSig = fullSig;
       void structSig; // used conceptually; fullSig covers updates
