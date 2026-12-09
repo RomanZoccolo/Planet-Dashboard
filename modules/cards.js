@@ -93,6 +93,139 @@
     card.querySelector(".land-share").setAttribute("aria-label", aria);
   }
 
+
+  function _latest(series, year){ return latestAtOrBefore(series || [], year); }
+  function _nearest(series, year){ return nearest(series || [], year); }
+  function cardAlarmLevel(key, year) {
+    // Conservative alarm levels (glow intensity): 1 = mild, 2 = strong, 3 = critical.
+    // Priority follows planetary-system risk (CO2 highest), not "all pollutants equally".
+    const D = window.PLANET_DATA || {};
+    const C = window.EARTH_CHEMISTRY || {};
+    switch(key) {
+      case "co2": { const r=_latest(C.co2, year); if(!r) return 0; const v=r.value;
+        if (v >= 420) return 3; if (v >= 400) return 2; if (v >= 350) return 1; return 0; }
+      case "climate": { const rows=(D.climate||[]).filter(d=>!d.forecast); const r=_nearest(rows.length?rows:D.climate, year); if(!r) return 0; const v=r.anomaly;
+        if (v >= 1.5) return 2; if (v >= 1.0) return 1; return 0; }
+      case "biosphere": { const lpi=_latest(D.lpi, year); if(!lpi) return 0; const change=(lpi.central-1)*100;
+        if (change <= -60) return 2; if (change <= -40) return 1; return 0; }
+      case "methane": { const r=_latest(C.methane, year); if(!r) return 0; const v=r.value;
+        if (v >= 1850) return 1; return 0; }
+      case "forestCover": { const r=_latest(C.forestCover, year); if(!r) return 0; const v=r.value;
+        if (v <= 32) return 1; return 0; }
+      case "extinctionRate": { const r=_latest((window.EXTINCTION_RATE_DATA&&window.EXTINCTION_RATE_DATA.series)||[], year); if(!r) return 0; const v=r.value;
+        if (v >= 100) return 1; return 0; }
+      case "land": { const land = _nearest((window.LAND_DATA||[]), year); if(!land) return 0;
+        const used = (land.cropland_ha + land.grazing_ha + land.built_up_ha) / 13000000000 * 100;
+        if (used >= 50) return 1; return 0; }
+      case "oceanPh": { const r=_latest(C.oceanPh, year); if(!r) return 0; const v=r.value;
+        if (v <= 8.05) return 1; return 0; }
+      default: return 0;
+    }
+  }
+  function cardWarningType(key, year) {
+    const D = window.PLANET_DATA || {};
+    const C = window.EARTH_CHEMISTRY || {};
+    const P = window.POLLUTION_DATA || {};
+    function jerk(series, getter){
+      const rows=(series||[]).filter(r=>Number.isFinite(getter(r)) && r.year<=year).slice(-5);
+      if(rows.length<4) return 0;
+      const ys=rows.map(r=>r.year), vs=rows.map(getter), n=vs.length;
+      const d1p=(vs[n-3]-vs[n-4])/Math.max(1,(ys[n-3]-ys[n-4]));
+      const d1a=(vs[n-2]-vs[n-3])/Math.max(1,(ys[n-2]-ys[n-3]));
+      const d1b=(vs[n-1]-vs[n-2])/Math.max(1,(ys[n-1]-ys[n-2]));
+      return (d1b-d1a) - (d1a-d1p);
+    }
+    switch(key) {
+      case "climate": { const r=_nearest(D.climate, year); if(!r) return null;
+        if (r.anomaly >= 1.0 && jerk((D.climate||[]).filter(d=>!d.forecast), d=>d.anomaly) > 0.0001) return 'jerk-up';
+        if (r.anomaly >= 1.2) return 'high'; return null; }
+      case "seaLevel": { const r=_latest(D.seaLevel, year); if(!r) return null;
+        const rows=(D.seaLevel||[]).filter(d=>Number.isFinite(d.level_m));
+        if (r.level_m >= 0.05 && jerk(rows, d=>d.level_m) > 0.000002) return 'jerk-up';
+        if (r.level_m >= 0.15) return 'high'; return null; }
+      case "co2": { const r=_latest(C.co2, year); if(!r) return null; if (r.value >= 420) return 'high'; return null; }
+      case "oceanPh": { const r=_latest(C.oceanPh, year); if(!r) return null; if (r.value <= 8.05) return 'high'; return null; }
+      case "biosphere": { const lpi=_latest(D.lpi, year); if(!lpi) return null; const change=(lpi.central-1)*100; if (change <= -50) return 'high'; return null; }
+      case "extinctionRate": { const r=_latest((window.EXTINCTION_RATE_DATA&&window.EXTINCTION_RATE_DATA.series)||[], year); if(!r) return null; if (r.value >= 100) return 'high'; return null; }
+      case "radiationContamination": { const r=_latest(P.radiationCumulativeMt, year); if(!r) return null; if (r.value >= 100) return 'high'; return null; }
+      case "iceArea": { const r=_latest(D.iceArea, year); if(!r) return null; if (r.value <= 16) return 'high'; return null; }
+      default: return null;
+    }
+  }
+  function ensureWarningEl(card) {
+    const reading = card.querySelector('.card-reading');
+    if (!reading) return null;
+    let el = reading.querySelector('[data-card-warning]');
+    if (!el) {
+      el = document.createElement('span');
+      el.className = 'card-warning';
+      el.setAttribute('data-card-warning','');
+      el.hidden = true;
+      reading.appendChild(el);
+    }
+    return el;
+  }
+  function setWarningEl(el, type, durationMs) {
+    if (!el) return;
+    const dur = Number(durationMs) || 2000;
+    const key = type ? (type + '|' + dur) : '';
+    if (el.dataset.warnKey === key) return; // already shown for this state
+    if (el._warnTimer) { clearTimeout(el._warnTimer); el._warnTimer = null; }
+    if (el._warnHideTimer) { clearTimeout(el._warnHideTimer); el._warnHideTimer = null; }
+
+    if (!type) {
+      el.dataset.warnKey = '';
+      el.dataset.type = '';
+      el.classList.remove('is-on');
+      el._warnHideTimer = setTimeout(() => { el.hidden = true; el.innerHTML=''; el._warnHideTimer=null; }, 1800);
+      return;
+    }
+
+    el.dataset.warnKey = key;
+    el.dataset.type = type;
+    el.hidden = false;
+    if (type === 'high') {
+      el.innerHTML = '<span class="card-warning-mark">(!)</span>';
+    } else if (type === 'jerk-up') {
+      el.innerHTML = '<span class="card-warning-needle dir-up" aria-hidden="true"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="5" y1="14" x2="5" y2="2"/><path d="M3.3 4.3 5 2l1.7 2.3"/><circle cx="5" cy="14" r="0.8" fill="currentColor" stroke="none"/></svg></span>';
+    } else if (type === 'jerk-down') {
+      el.innerHTML = '<span class="card-warning-needle dir-down" aria-hidden="true"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="5" y1="14" x2="5" y2="12"/><path d="M3.3 11.7 5 14l1.7-2.3"/><circle cx="5" cy="2" r="0.8" fill="currentColor" stroke="none"/></svg></span>';
+    } else {
+      el.innerHTML = '';
+    }
+    // animate in
+    el.classList.remove('is-on');
+    void el.offsetWidth;
+    el.classList.add('is-on');
+
+    // auto-hide after duration (smooth fade-out)
+    el._warnTimer = setTimeout(() => {
+      el.classList.remove('is-on');
+      el._warnTimer = null;
+      el._warnHideTimer = setTimeout(() => {
+        if (!el.classList.contains('is-on')) { el.hidden = true; el.innerHTML=''; el.dataset.type=''; /* keep warnKey to avoid retrigger until state changes */ }
+        el._warnHideTimer = null;
+      }, 1800);
+    }, dur);
+  }
+  function setCardAlarm(card, level) {
+    const prev = Number(card.dataset.alarmLevel || 0);
+    if (prev === level) return;
+    card.dataset.alarmLevel = String(level);
+    if (card._alarmTimer) { clearTimeout(card._alarmTimer); card._alarmTimer = null; }
+    card.classList.remove('card-alarm-1','card-alarm-2','card-alarm-3','card-alarm-on');
+    if (level > 0) {
+      void card.offsetWidth;
+      const cls = level >= 3 ? 'card-alarm-3' : level >= 2 ? 'card-alarm-2' : 'card-alarm-1';
+      card.classList.add(cls);
+      // fixed duration; gradation is by glow intensity (1/3, 1/2, full)
+      card._alarmTimer = setTimeout(() => {
+        card.classList.remove('card-alarm-1','card-alarm-2','card-alarm-3','card-alarm-on');
+        card._alarmTimer = null;
+      }, 1800);
+    }
+  }
+
   function renderMetrics(root, year) {
     const population = nearest(DATA.population, year);
     if (population) {
@@ -363,6 +496,19 @@
     } else {
       setReading(readCard(root, "persistentPollutants"), "—", t("meta.noData"));
     }
+
+    // Alarm + warning indicator: warning only for cards where card alarm (glow) triggers.
+    const showAlarm = !!(window.PlanetChartOptions && window.PlanetChartOptions.showCardAlarm);
+    const showWarn = !!(window.PlanetChartOptions && window.PlanetChartOptions.showCardWarning);
+    root.querySelectorAll("[data-card]").forEach(card => {
+      const key = card.dataset.card;
+      const alarmLvl = cardAlarmLevel(key, year); // 0 | 1 | 2 | 3
+      setCardAlarm(card, showAlarm ? alarmLvl : 0);
+      const warnEl = ensureWarningEl(card);
+      const wtype = (showWarn && showAlarm && alarmLvl > 0) ? cardWarningType(key, year) : null;
+      const warnDur = alarmLvl >= 3 ? 6000 : alarmLvl >= 2 ? 4000 : 2000;
+      setWarningEl(warnEl, wtype, warnDur);
+    });
   }
 
   function renderCoralBleaching(card, year) {
@@ -596,7 +742,8 @@
     extinctionRate: section(
         '<p>Скорость вымирания обычно выражают в E/MSY — числе вымираний на миллион видов за год (extinctions per million species-years). Это позволяет сравнивать современность с фоновым уровнем, реконструируемым по ископаемой летописи.</p>'
         + '<p><span class="source-label">Оценки:</span> фоновая скорость обычно оценивается примерно в 0,1–2 E/MSY. По оценке IPBES, современная скорость вымирания как минимум в десятки–сотни раз превышает среднюю за последние 10 млн лет; около миллиона видов находятся под угрозой исчезновения, и скорость продолжает расти. Современные оценки сильно зависят от группы организмов и методики.</p>'
-        + '<p><span class="source-label">Важно:</span> нельзя надёжно перевести эту оценку в универсальное число видов, исчезающих каждый день. Мы не знаем точного количества существующих видов, особенно насекомых, грибов и микроорганизмов; кроме того, исчезновение часто фиксируется с опозданием.</p>',
+        + '<p><span class="source-label">Важно:</span> нельзя надёжно перевести эту оценку в универсальное число видов, исчезающих каждый день. Мы не знаем точного количества существующих видов, особенно насекомых, грибов и микроорганизмов; кроме того, исчезновение часто фиксируется с опозданием.</p>'
+        + '<p><span class="source-label">Статус относительно массового вымирания:</span> фиксируется уже идущее ускорение вымирания, которое потенциально может привести к шестому массовому вымиранию. Процесс идёт, но его конечный масштаб не предопределён. Формально массовым вымиранием это пока не классифицируется: порог такого события обычно определяется как исчезновение примерно 75% видов за относительно короткий геологический период.</p>',
         '<p><span class="source-label">Источники:</span> <a href="https://www.ipbes.net/news/Media-Release-Global-Assessment" target="_blank" rel="noopener">IPBES Global Assessment (2019)</a>; <a href="https://doi.org/10.1126/sciadv.1400253" target="_blank" rel="noopener">Ceballos et al. 2015, Science Advances</a>; <a href="https://doi.org/10.1111/cobi.12380" target="_blank" rel="noopener">Pimm et al. 2014, Conservation Biology</a>; <a href="https://doi.org/10.1111/cobi.12380" target="_blank" rel="noopener">De Vos et al. 2015</a>.</p>'
         + '<p><span class="source-label">Примечание:</span> значения на графике — приблизительные ориентиры порядка величины (пунктир), а не точный глобальный учёт всех таксонов.</p>'
       ),
@@ -793,7 +940,8 @@
     extinctionRate: section(
         '<p>Extinction rate is usually expressed in E/MSY — extinctions per million species-years. This allows comparison of modern rates with the background rate reconstructed from the fossil record.</p>'
         + '<p><span class="source-label">Estimates:</span> background rates are commonly estimated at ~0.1–2 E/MSY. IPBES estimates that the current extinction rate is at least tens to hundreds of times higher than the average over the last 10 million years; around one million species are threatened, and the rate continues to increase. Modern estimates vary greatly by taxonomic group and methodology.</p>'
-        + '<p><span class="source-label">Important:</span> this cannot be reliably converted into a universal number of species disappearing every day. We do not know the exact total number of species, especially insects, fungi, and microorganisms; extinctions are also often detected with delay.</p>',
+        + '<p><span class="source-label">Important:</span> this cannot be reliably converted into a universal number of species disappearing every day. We do not know the exact total number of species, especially insects, fungi, and microorganisms; extinctions are also often detected with delay.</p>'
+        + '<p><span class="source-label">Status relative to a mass extinction:</span> the data indicate an ongoing acceleration of extinction that could potentially lead to a sixth mass extinction. The process is underway, but its final scale is not predetermined. It is not currently classified as a mass extinction; that threshold is typically defined as the loss of about 75% of species over a relatively short geological interval.</p>',
         '<p><span class="source-label">Sources:</span> <a href="https://www.ipbes.net/news/Media-Release-Global-Assessment" target="_blank" rel="noopener">IPBES Global Assessment (2019)</a>; <a href="https://doi.org/10.1126/sciadv.1400253" target="_blank" rel="noopener">Ceballos et al. 2015, Science Advances</a>; <a href="https://doi.org/10.1111/cobi.12380" target="_blank" rel="noopener">Pimm et al. 2014, Conservation Biology</a>; <a href="https://doi.org/10.1111/cobi.12380" target="_blank" rel="noopener">De Vos et al. 2015</a>.</p>'
         + '<p><span class="source-label">Note:</span> chart values are approximate order-of-magnitude anchors (dashed), not an exact global count across all taxa.</p>'
       ),
@@ -1176,6 +1324,19 @@
           }
         };
         infoControllers.set(key, ctl);
+
+        // Hover: show chart grid/Y values on card hover (setting-controlled)
+        const chartHost = card.querySelector('[data-card-chart]');
+        const setHover = (on) => {
+          if (!(window.PlanetChartOptions && window.PlanetChartOptions.hoverChartDetails)) {
+            if (card.dataset.hoverChartDetails) { delete card.dataset.hoverChartDetails; if (chartHost && currentState) charts.draw(chartHost, currentState); }
+            return;
+          }
+          if (on) card.dataset.hoverChartDetails = '1'; else delete card.dataset.hoverChartDetails;
+          if (chartHost && currentState) charts.draw(chartHost, currentState);
+        };
+        card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(true); });
+        card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setHover(false); });
         btn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") ctl.show(); });
         btn.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") ctl.hide(); });
         btn.addEventListener("focus", () => { if (!ctl.pinned) ctl.show(); });

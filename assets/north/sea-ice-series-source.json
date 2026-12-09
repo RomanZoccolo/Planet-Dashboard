@@ -1,0 +1,38 @@
+{
+  "id": "arctic-sea-ice-12k-schematic-series",
+  "type": "modelled/schematic visualization series",
+  "coverage_years_bp_calendar": "12000 BCE to 2000 CE (maps) and to 2020 CE (extent series)",
+  "map_slices": [
+    "assets/north/sea-ice-12ka.png",
+    "assets/north/sea-ice-11ka.png",
+    "assets/north/sea-ice-10ka.png",
+    "assets/north/sea-ice-8ka.png",
+    "assets/north/sea-ice-6ka.png",
+    "assets/north/sea-ice-4ka.png",
+    "assets/north/sea-ice-2ka.png",
+    "assets/north/sea-ice-0ad.png",
+    "assets/north/sea-ice-1000ad.png",
+    "assets/north/sea-ice-1500ad.png",
+    "assets/north/sea-ice-1850ad.png",
+    "assets/sea-ice-concentration-2000-09.png (real observation)"
+  ],
+  "modern_observation": {
+    "dataset": "NOAA/NSIDC G02202 v6",
+    "doi": "https://doi.org/10.7265/b18j-z797",
+    "date": "2000-09",
+    "file": "assets/sea-ice-source.json"
+  },
+  "qualitative_anchors": [
+    "Funder et al. 2011 (Science) - Arctic sea ice in Holocene/last interglacial context",
+    "de Vernal et al. 2013/2020 - Holocene sea-ice proxy reconstructions (dinocysts, biomarkers)",
+    "Stranne et al. 2014 (Climate of the Past) - Arctic Ocean perennial sea ice from MIS 3 to LGM/HTM",
+    "Brennan & Hakim 2022 - Holocene Arctic sea-ice paleoclimate data assimilation/analog reconstructions",
+    "TraCE-21ka / ICEFRAC context suggested by project brief (not directly ingested here)"
+  ],
+  "method": "Schematic latitude-band masks constrained by ocean/land and ice-sheet masks; extent series is a hand-curated plausible curve for dashboard visualization. Not a data-assimilation product, not a GCM output, not a pixel-accurate paleo reconstruction.",
+  "caveats": [
+    "Paleo sea-ice extent and seasonality remain uncertain and regionally variable.",
+    "HTM summer minimum is debated; values shown are conservative schematic choices.",
+    "Use for visual context only; replace with TraCE-21ka ICEFRAC / proxy assimilation products for analysis."
+  ]
+}

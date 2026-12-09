@@ -14,9 +14,17 @@
     showCodes: false,
     autoZoom: true,
     showConnections: true,
+    showChartYears: false,
+    showChartYValues: false,
+    showChartGrid: false,
+    hoverChartDetails: true,
+    showCardAlarm: true,
+    showCardWarning: true,
     connColor: "gold",
     lang: "en",
     screen: "ecology",
+    cardStyle: "muted",
+    periodPosition: "bottom",
     // mix (combined)
     mixGlobe: true,      // show globe in Ecology/Economy
     globeZoom: 140,      // % (globe mode)
@@ -35,7 +43,7 @@
     citySize: 45,            // %
     landHue: -9,             // degrees
     autoRotateSpeed: 0.3,    // 0..2; 1 = very slow, 2 = slow; 0 = off
-    captionOffsetGlobe: 64,  // px; caption height in globe mode
+    captionOffsetGlobe: 12,  // px; caption height in globe mode
     captionOffsetMix: -46,   // px; caption height in mix mode
     listCeiling: 0,          // px; raise the list "ceiling" in globe mode (0 = default ~equator)
     listPushUp: false,       // newly added list items push earlier ones up
@@ -89,9 +97,17 @@
       if (typeof src.showCodes === "boolean") state.showCodes = src.showCodes;
       if (typeof src.autoZoom === "boolean") state.autoZoom = src.autoZoom;
       if (typeof src.showConnections === "boolean") state.showConnections = src.showConnections;
+      if (typeof src.showChartYears === "boolean") state.showChartYears = src.showChartYears;
+      if (typeof src.showChartYValues === "boolean") state.showChartYValues = src.showChartYValues;
+      if (typeof src.showChartGrid === "boolean") state.showChartGrid = src.showChartGrid;
+      if (typeof src.hoverChartDetails === "boolean") state.hoverChartDetails = src.hoverChartDetails;
+      if (typeof src.showCardAlarm === "boolean") state.showCardAlarm = src.showCardAlarm;
+      if (typeof src.showCardWarning === "boolean") state.showCardWarning = src.showCardWarning;
       if (typeof src.connColor === "string") state.connColor = src.connColor;
       if (typeof src.lang === "string") state.lang = src.lang;
       if (typeof src.screen === "string") state.screen = src.screen;
+      if (typeof src.cardStyle === "string") state.cardStyle = src.cardStyle;
+      if (typeof src.periodPosition === "string") state.periodPosition = src.periodPosition;
       // mix
       if (typeof src.mixGlobe === "boolean") state.mixGlobe = src.mixGlobe;
       if (typeof src.globeZoom === "number") state.globeZoom = src.globeZoom;
@@ -149,6 +165,8 @@
       state.meteorMinScale = clamp(state.meteorMinScale, DEFAULTS.meteorMinScale, 1, 4);
       state.theme = normalizeTheme(state.theme);
       state.connColor = state.connColor === "gold" ? "gold" : "white";
+      state.cardStyle = (state.cardStyle === "soft" || state.cardStyle === "muted") ? state.cardStyle : "classic";
+      state.periodPosition = state.periodPosition === "top" ? "top" : "bottom";
       state.globeZoom = clamp(state.globeZoom, DEFAULTS.globeZoom, 100, 250);
       state.mixGlobeZoom = clamp(state.mixGlobeZoom, DEFAULTS.mixGlobeZoom, 100, 250);
       state.citySize = clamp(state.citySize, DEFAULTS.citySize, 40, 160);
@@ -186,6 +204,12 @@
 
       setChecked("autoZoomToggle", state.autoZoom);
       setChecked("toggleConnections", state.showConnections);
+      setChecked("toggleChartYears", state.showChartYears);
+      setChecked("toggleChartYValues", state.showChartYValues);
+      setChecked("toggleChartGrid", state.showChartGrid);
+      setChecked("toggleHoverChartDetails", state.hoverChartDetails);
+      setChecked("toggleCardAlarm", state.showCardAlarm);
+      setChecked("toggleCardWarning", state.showCardWarning);
       setChecked("toggleCardCodes", state.showCodes);
       setToggleButton("toggleMixGlobe", state.mixGlobe);
       setChecked("extinctionsToggle", state.extinctions);
@@ -197,6 +221,9 @@
       setVal("listCeilingRange", state.listCeiling); setText("listCeilingValue", String(state.listCeiling));
       setVal("connColorSelect", state.connColor);
       setVal("langSelect", state.lang);
+      setVal("cardStyleSelect", state.cardStyle);
+      document.body.dataset.cardStyle = state.cardStyle;
+      setVal("periodPositionSelect", state.periodPosition);
 
       const hueSwatch = $("hueSwatch");
       if (hueSwatch) hueSwatch.style.backgroundColor = "hsl(" + state.hue + ", 42%, 48%)";
@@ -208,6 +235,13 @@
       if (options.onShowCodes) options.onShowCodes(state.showCodes);
       if (options.onAutoZoom) options.onAutoZoom(state.autoZoom);
       if (options.onConnections) options.onConnections(state.showConnections);
+      if (options.onShowChartYears) options.onShowChartYears(state.showChartYears);
+      if (options.onShowChartYValues) options.onShowChartYValues(state.showChartYValues);
+      if (options.onShowChartGrid) options.onShowChartGrid(state.showChartGrid);
+      if (options.onHoverChartDetails) options.onHoverChartDetails(state.hoverChartDetails);
+      if (options.onShowCardAlarm) options.onShowCardAlarm(state.showCardAlarm);
+      if (options.onShowCardWarning) options.onShowCardWarning(state.showCardWarning);
+      if (options.onPeriodPosition) options.onPeriodPosition(state.periodPosition);
       if (options.onConnColor) options.onConnColor(state.connColor);
       if (options.onGlobeZoom) options.onGlobeZoom(state.globeZoom / 100);
       if (options.onMixGlobeZoom) options.onMixGlobeZoom(state.mixGlobeZoom / 100);
@@ -248,6 +282,13 @@
     // ---- wiring ----
     onChange("autoZoomToggle", "autoZoom", el => el.checked);
     onChange("toggleConnections", "showConnections", el => el.checked);
+    onChange("toggleChartYears", "showChartYears", el => el.checked);
+    onChange("toggleChartYValues", "showChartYValues", el => el.checked);
+    onChange("toggleChartGrid", "showChartGrid", el => el.checked);
+    onChange("toggleHoverChartDetails", "hoverChartDetails", el => el.checked);
+    onChange("toggleCardAlarm", "showCardAlarm", el => el.checked);
+    onChange("toggleCardWarning", "showCardWarning", el => el.checked);
+    onChange("periodPositionSelect", "periodPosition", el => el.value);
     onChange("toggleCardCodes", "showCodes", el => el.checked);
     // mix button (carried style: a toggle button)
     const mixButton = $("toggleMixGlobe");
@@ -262,6 +303,12 @@
     onChange("langSelect", "lang", el => el.value);
     onChange("themeSelect", "theme", el => normalizeTheme(el.value));
     onChange("meteorScaleSelect", "meteorMinScale", el => el.value);
+    const cardStyleSelect = $("cardStyleSelect");
+    if (cardStyleSelect) cardStyleSelect.addEventListener("change", () => {
+      state.cardStyle = (cardStyleSelect.value === "soft" || cardStyleSelect.value === "muted") ? cardStyleSelect.value : "classic";
+      document.body.dataset.cardStyle = state.cardStyle;
+      persist();
+    });
 
     onInput("atmosphereRange", "atmosphere");
     onInput("densityRange", "density");

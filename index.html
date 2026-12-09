@@ -25,6 +25,7 @@
         <button type="button" class="screen-tab" data-screen="biology" aria-pressed="false" data-i18n="screen.biology">Biology</button>
         <button type="button" class="screen-tab" data-screen="pollution" aria-pressed="false" data-i18n="screen.pollution">Pollution</button>
         <button type="button" class="screen-tab" data-screen="globe" aria-pressed="false" data-i18n="screen.globe">Globe</button>
+        <button type="button" class="screen-tab" data-screen="north" aria-pressed="false" data-i18n="screen.north">Permafrost</button>
       </nav>
       <div class="topbar-right">
         <div class="license-wrap about-wrap">
@@ -64,6 +65,13 @@
 
             <p class="settings-section" data-i18n="setting.sectionCards">Cards</p>
             <label class="settings-item"><input id="autoZoomToggle" type="checkbox" checked> <span data-i18n="setting.autoZoom">Auto-zoom to 1850</span></label>
+            <label class="settings-item settings-item-col">
+              <span data-i18n="setting.periodPosition">Time period label</span>
+              <select id="periodPositionSelect" class="settings-select">
+                <option value="top" data-i18n="setting.periodPosition.top">Above timeline</option>
+                <option value="bottom" data-i18n="setting.periodPosition.bottom">Below timeline</option>
+              </select>
+            </label>
             <label class="settings-item"><input id="toggleConnections" type="checkbox"> <span data-i18n="setting.connections">Connection lines on info</span></label>
             <label class="settings-item settings-item-col">
               <span data-i18n="setting.connColor">Connection color</span>
@@ -72,7 +80,21 @@
                 <option value="gold" data-i18n="setting.connGold">Gold</option>
               </select>
             </label>
+            <label class="settings-item"><input id="toggleChartYears" type="checkbox"> <span data-i18n="setting.chartYears">Show years on charts</span></label>
+            <label class="settings-item"><input id="toggleChartYValues" type="checkbox"> <span data-i18n="setting.chartYValues">Show Y-axis values on charts</span></label>
+            <label class="settings-item"><input id="toggleChartGrid" type="checkbox"> <span data-i18n="setting.chartGrid">Show horizontal grid lines</span></label>
+            <label class="settings-item"><input id="toggleHoverChartDetails" type="checkbox" checked> <span data-i18n="setting.hoverChartDetails">On card hover, show chart years, grid and Y values</span></label>
+            <label class="settings-item"><input id="toggleCardAlarm" type="checkbox"> <span data-i18n="setting.cardAlarm">Card alarm (glow)</span></label>
+            <label class="settings-item"><input id="toggleCardWarning" type="checkbox"> <span data-i18n="setting.cardWarning">Warning indicator</span></label>
             <label class="settings-item"><input id="toggleCardCodes" type="checkbox"> <span data-i18n="setting.codes">Show card codes</span></label>
+            <label class="settings-item settings-item-col">
+              <span data-i18n="setting.cardStyle">Card style</span>
+              <select id="cardStyleSelect" class="settings-select">
+                <option value="classic" data-i18n="setting.cardStyle.classic">Classic (bright border)</option>
+                <option value="soft" data-i18n="setting.cardStyle.soft">Soft (rounded, muted)</option>
+                <option value="muted" data-i18n="setting.cardStyle.muted">Square (muted border)</option>
+              </select>
+            </label>
 
             <p class="settings-section" data-i18n="setting.sectionMix">Mix with globe</p>
             <button id="toggleMixGlobe" type="button" class="settings-toggle-btn settings-item" aria-pressed="false" data-i18n="setting.mixGlobe">Show globe in Ecology and Economy (mix)</button>
@@ -96,8 +118,8 @@
               <input id="autoRotateRange" type="range" min="0" max="2" step="0.1" value="0">
             </label>
             <label class="settings-item settings-item-col">
-              <span><span data-i18n="setting.captionOffsetGlobe">Caption height (globe)</span>: <output id="captionOffsetGlobeValue">0</output>px</span>
-              <input id="captionOffsetGlobeRange" type="range" min="-240" max="240" step="2" value="0">
+              <span><span data-i18n="setting.captionOffsetGlobe">Caption height (globe)</span>: <output id="captionOffsetGlobeValue">12</output>px</span>
+              <input id="captionOffsetGlobeRange" type="range" min="-240" max="240" step="2" value="12">
             </label>
             <label class="settings-item settings-item-col">
               <span><span data-i18n="setting.captionOffsetMix">Caption height (mix)</span>: <output id="captionOffsetMixValue">0</output>px</span>
@@ -230,12 +252,65 @@
           <line id="globeFocusLinePath"></line>
         </svg>
       </section>
+
+      <section class="north-stage" id="northStage" aria-label="North region" data-i18n-aria="north.aria" hidden>
+        <div class="north-layout">
+          <aside class="north-panel" id="northPanel">
+            <div class="north-card card" id="northCard" data-card="permafrost">
+              <div class="card-header">
+                <div class="card-head-main">
+                  <p class="card-title" data-i18n="north.title">Permafrost 1850–2026</p>
+                  <p class="north-panel-sub" data-i18n="north.subtitle">Tilted globe · northern latitudes</p>
+                </div>
+                <button id="northInfoButton" class="info-btn north-info-btn" type="button" aria-expanded="false" aria-controls="northInfoPanel" aria-label="Info" data-info-btn>i</button>
+              </div>
+              <div class="card-main" id="northMain" data-card-main>
+                <div class="north-layers" id="northLayers">
+                  <p class="north-layers-title" data-i18n="north.layers">Legend</p>
+                  <div class="north-layer north-layer-static"><span class="north-swatch north-swatch-permafrost"></span><span data-i18n="north.layer.permafrost">Permafrost</span></div>
+                  <div class="north-layer north-layer-static"><span class="north-swatch north-swatch-ice"></span><span data-i18n="north.layer.ice">Ice sheets</span></div>
+                  <div class="north-layer north-layer-static"><span class="north-swatch north-swatch-forest"></span><span data-i18n="north.layer.forest">Forest cover</span></div>
+                </div>
+                <div class="north-seaice-chart" id="northSeaIceChart">
+                  <p class="north-seaice-chart-title" id="northSeaIceChartTitle">Permafrost area (1850–2026)</p>
+                  <div class="card-reading north-reading">
+                    <p class="card-value" id="northValue">—</p>
+                    <span class="card-badge" id="northBadge">≈</span>
+                  </div>
+                  <p class="card-meta" id="northMeta">—</p>
+                  <svg id="northSeaIceSvg" class="north-seaice-svg" viewBox="0 0 320 120" preserveAspectRatio="none" role="img" aria-label="Permafrost area series"></svg>
+                  <p class="north-seaice-chart-note" id="northSeaIceChartNote"></p>
+                </div>
+              </div>
+              <div class="card-info" id="northInfoPanel" data-info hidden>
+                <p class="card-title" data-i18n="north.info.title">Data & method</p>
+                <p id="northLayerInfo" class="north-layer-info"></p>
+                <p class="north-note" data-i18n="north.note">Rotation is locked to northern latitudes. Drag to spin.</p>
+              </div>
+            </div>
+          </aside>
+          <div class="north-globe-column">
+            <div class="globe-wrap north-globe-wrap" id="northGlobeWrap">
+              <canvas id="northGlobe" role="img" aria-label="North region globe" data-i18n-aria="north.canvas.aria"></canvas>
+              <canvas id="northAtmosphere" class="globe-atmosphere" aria-hidden="true"></canvas>
+              <canvas id="northCityDots" aria-hidden="true"></canvas>
+              <aside class="globe-popover" id="northGlobePopover" hidden>
+                <button class="popover-close" id="northPopoverClose" type="button" aria-label="Close">×</button>
+                <strong id="northPopoverTitle"></strong>
+                <p id="northPopoverText"></p>
+                <small id="northPopoverMeta"></small>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <section class="timeline" aria-label="Global timeline" data-i18n-aria="timeline.aria">
       <div class="timeline-head">
         <span data-i18n="timeline.label">GLOBAL TIMELINE</span>
-        <strong id="timelineRangeLabel">10,000 BCE — 2026</strong>
+        <span id="northTimelineCaptionRow" class="north-timeline-caption" hidden><span id="northCaption">—</span></span>
+        <strong id="timelineRangeLabel" style="display:none">10,000 BCE — 2026</strong>
         <span id="timelineHint" data-i18n="timeline.hint.linear">All charts use a linear scale</span>
       </div>
       <div class="range-wrap">
@@ -257,7 +332,7 @@
         </button>
       </div>
     </section>
-    <footer><span data-i18n="footer.left">LOCAL DATA</span><a class="footer-center" href="https://romansokolov.com" target="_blank" rel="noopener">romansokolov.com</a><span data-i18n="footer.right">Combined dashboard + globe build</span></footer>
+    <footer><span data-i18n="footer.left">LOCAL DATA</span><span class="footer-center footer-period" id="footerPeriod"><span id="footerPeriodLock" class="period-lock" hidden aria-hidden="true"><svg viewBox="0 0 18 18" width="13" height="13" focusable="false" aria-hidden="true"><path d="M6 8V5.8a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="4.5" y="8" width="9" height="6.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 10.4v1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span id="footerPeriodText">1850 — 2026</span></span><a class="footer-right-link" href="https://romansokolov.com" target="_blank" rel="noopener">romansokolov.com</a></footer>
   </main>
 
   <div class="admin-overlay" id="adminPanel" hidden role="dialog" aria-modal="true" aria-label="Admin" data-i18n-aria="admin.aria">
@@ -310,6 +385,7 @@
       <p><strong data-i18n="globe.info.cities.title">Cities and population</strong><br><span data-i18n="globe.info.cities.body">Reba, Reitsma &amp; Seto 2016; UN WUP 2025.</span></p>
       <p><strong data-i18n="globe.info.ice.title">Ice and sea level</strong><br><span data-i18n="globe.info.ice.body">ICE-6G_C / Peltier et al.; Lambeck et al. 2014.</span></p>
       <p><strong data-i18n="globe.info.forest.title">Forest cover</strong><br><span data-i18n="globe.info.forest.body">HYDE 3.2 / Ellis et al. 2010 (anthromes, woodland classes).</span></p>
+      <p><strong data-i18n="globe.info.seaIce.title">Sea ice concentration</strong><br><span data-i18n="globe.info.seaIce.body">NOAA/NSIDC G02202 v6 · September 2000 sample · concentration overlay.</span></p>
       <p><strong data-i18n="globe.info.extinctions.title">Extinctions</strong><br><span data-i18n="globe.info.extinctions.body">Synthesis of paleo/historical sources (see project data).</span></p>
 
     </div>
@@ -334,6 +410,8 @@
   <!-- globe data -->
   <script src="data/assets.js"></script>
   <script src="data/sea-level.js"></script>
+  <script src="data/sea-ice.js"></script>
+  <script src="data/permafrost.js"></script>
   <script src="data/cities.js"></script>
   <script src="data/extinctions.js"></script>
   <script src="data/civilizations.js"></script>
@@ -341,6 +419,42 @@
   <script src="data/civilization-places.js"></script>
   <script src="data/meteors.js"></script>
   <!-- modules -->
+  <div id="welcomeOverlay" class="welcome-overlay" hidden>
+    <div class="welcome-card" role="dialog" aria-modal="true" aria-label="Welcome">
+      <button id="welcomeClose" class="welcome-close" type="button" aria-label="Close">×</button>
+      <p class="welcome-title">Planet dashboard</p>
+      <p class="welcome-sub" data-i18n="welcome.sub">experimental prototype</p>
+
+      <p class="welcome-text welcome-intro" data-i18n-html="welcome.text">The project visualises diverse planetary datasets along a shared timeline,<br>supporting comparative and interdisciplinary systems thinking.</p>
+
+      <div class="kbd-diagram" aria-label="Keyboard controls">
+        <div></div>
+        <div class="kbd-label kbd-label-top"><span class="keycap-char" data-keycap="w" data-arrow="↑">W</span> – <span data-i18n="welcome.w">zoom in to 1850-now</span></div>
+        <div></div>
+
+        <div class="kbd-label kbd-label-left"><span class="keycap-char" data-keycap="a" data-arrow="←">A</span> – <span data-i18n="welcome.a">to the beginning</span></div>
+        <div class="welcome-keyboard">
+          <div class="kbd-row">
+            <span class="keycap"><span class="keycap-char" data-keycap="w" data-arrow="↑">W</span></span>
+          </div>
+          <div class="kbd-row">
+            <span class="keycap"><span class="keycap-char" data-keycap="a" data-arrow="←">A</span></span>
+            <span class="keycap"><span class="keycap-char" data-keycap="s" data-arrow="↓">S</span></span>
+            <span class="keycap"><span class="keycap-char" data-keycap="d" data-arrow="→">D</span></span>
+          </div>
+        </div>
+        <div class="kbd-label kbd-label-right"><span class="keycap-char" data-keycap="d" data-arrow="→">D</span> – <span data-i18n="welcome.d">to the end</span></div>
+
+        <div></div>
+        <div class="kbd-label kbd-label-bottom"><span class="keycap-char" data-keycap="s" data-arrow="↓">S</span> – <span data-i18n="welcome.s">zoom out to period from 10k BCE</span></div>
+        <div></div>
+      </div>
+
+      <p class="welcome-text welcome-note" data-i18n-html="welcome.note">AI assistance was used to write the code, gather and integrate datasets, and selectively<br>re-check the data.<br><br>Where data gaps occur, internal modelling is used to maintain continuity in the timeline. Approximate or modelled sections are indicated by dashed lines.<br><br>This is an experimental project by an author with experience creating scientific maps and charts. It is not affiliated with any scientific institution and has not undergone systematic scientific review.</p>
+      <p class="welcome-site"><a href="https://romansokolov.com" target="_blank" rel="noopener">romansokolov.com</a></p>
+    </div>
+  </div>
+
   <script src="modules/i18n.js"></script>
   <script src="modules/i18n-extra.js"></script>
   <script src="modules/energy-reconstruction.js"></script>
@@ -359,6 +473,7 @@
   <script src="modules/meteors.js"></script>
   <!-- app -->
   <script src="modules/globe-app.js"></script>
+  <script src="modules/north.js"></script>
   <script src="modules/settings.js"></script>
   <script src="modules/admin.js"></script>
   <script src="modules/app.js"></script>

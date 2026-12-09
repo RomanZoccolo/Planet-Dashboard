@@ -5,7 +5,7 @@
   const cardsRoot = document.getElementById("cardGrid");
   const stage = document.getElementById("stage");
 
-  const SCREENS = ["ecology", "economy", "biology", "pollution", "globe"];
+  const SCREENS = ["ecology", "economy", "biology", "pollution", "globe", "north"];
   let currentScreen = "ecology";
   let mixGlobe = false;
   // per-mode zoom (1.1)
@@ -23,6 +23,11 @@
   const globeApp = window.PlanetGlobeApp;
   globeApp.init({});
 
+  // ---- north region (tilted globe) ----
+  if (window.PlanetNorth && window.PlanetNorth.init) {
+    window.PlanetNorth.init();
+  }
+
   // ---- screens ----
   const screenButtons = Array.from(document.querySelectorAll(".screen-tab"));
   function setScreen(name) {
@@ -30,11 +35,20 @@
     const prev = currentScreen;
     currentScreen = name;
     screenButtons.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.screen === name)));
-    if (cardsRoot) cardsRoot.dataset.screen = name === "globe" ? currentCardScreenFallback() : name;
+    if (cardsRoot) cardsRoot.dataset.screen = (name === "globe" || name === "north") ? currentCardScreenFallback() : name;
     applyStageMode();
-    // cards remount for ecology/economy/biology
-    if (name !== "globe" && updateCards.setScreen) updateCards.setScreen(name);
-    if (updateCards.refreshLang) { /* noop */ }
+    const zoomBtn = document.getElementById("zoomButton");
+    if (zoomBtn) {
+      const lockZoom = (name === "north");
+      zoomBtn.disabled = lockZoom;
+      zoomBtn.style.opacity = lockZoom ? "0.35" : "";
+      zoomBtn.style.pointerEvents = lockZoom ? "none" : "";
+      zoomBtn.title = lockZoom ? "" : zoomBtn.title;
+    }
+    const periodLock = document.getElementById("footerPeriodLock");
+    if (periodLock) periodLock.hidden = (name !== "north");
+    // cards remount for ecology/economy/biology/pollution
+    if (name !== "globe" && name !== "north" && updateCards.setScreen) updateCards.setScreen(name);
     saveScreen();
     // auto-zoom for economy: when entering, zoom timeline to 1850 if auto-zoom enabled
     if (name === "economy" && prev !== name &&
@@ -42,8 +56,19 @@
         (!timelineApi.getAutoZoom || timelineApi.getAutoZoom())) {
       timelineApi.setZoomed(true);
     }
-    // globe re-render after layout change
-    requestAnimationFrame(() => { if (globeApp.refresh) globeApp.refresh(); });
+    // North focuses on detailed permafrost for 1850–2026 (locked zoom).
+    if (name === "north" && typeof timelineApi !== "undefined" && timelineApi) {
+      if (timelineApi.setZoomed) timelineApi.setZoomed(true);
+      if (timelineApi.getYear && timelineApi.setYear) {
+        const y = timelineApi.getYear();
+        if (y < 1850) timelineApi.setYear(1850);
+      }
+    }
+    // re-render after layout change
+    requestAnimationFrame(() => {
+      if (globeApp.refresh) globeApp.refresh();
+      if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
+    });
   }
   function saveScreen() { try { settings.set("screen", currentScreen); } catch (_) {} }
   function currentCardScreenFallback() {
@@ -55,15 +80,26 @@
 
   function applyStageMode() {
     if (!stage) return;
-    const mode = currentScreen; // ecology | economy | globe
+    const mode = currentScreen; // ecology | economy | biology | pollution | globe | north
     stage.dataset.mode = mode;
-    const mix = mixGlobe && mode !== "globe";
+    const mix = mixGlobe && mode !== "globe" && mode !== "north";
     stage.dataset.mix = mix ? "on" : "off";
     document.body.dataset.mode = mode;
     document.body.classList.toggle("mix-globe", mix);
     // CSS grid column sizing
     if (mode === "globe") stage.dataset.globe = "on";
     else stage.dataset.globe = mix ? "on" : "off";
+
+    const northStage = document.getElementById("northStage");
+    const isNorth = mode === "north";
+    if (northStage) northStage.hidden = !isNorth;
+    const northCaptionRow = document.getElementById("northTimelineCaptionRow");
+    if (northCaptionRow) northCaptionRow.hidden = !isNorth;
+    // Hide cards and globe stage when in north mode
+    if (cardsRoot) cardsRoot.style.display = isNorth ? "none" : "";
+    const globeStage = document.getElementById("globeStage");
+    if (globeStage) globeStage.style.display = isNorth ? "none" : "";
+
     // (1) cancel aggressive zoom animation on MODE SWITCH:
     // snap to the per-mode preset without transitioning transform.
     const wrap = document.getElementById("globeWrap");
@@ -121,7 +157,21 @@
   const timelineApi = window.PlanetMini.timeline.init(function (state) {
     updateCards(state);
     if (globeApp && globeApp.update) globeApp.update(state.year);
+    if (window.PlanetNorth && window.PlanetNorth.update) window.PlanetNorth.update(state.year);
+    const footerPeriodText = document.getElementById("footerPeriodText") || document.getElementById("footerPeriod");
+    if (footerPeriodText && state.range) {
+      const fmt = (y) => {
+        if (window.PlanetUtil && window.PlanetUtil.axisYear) return window.PlanetUtil.axisYear(y);
+        if (window.PlanetUtil && window.PlanetUtil.formatYear) return window.PlanetUtil.formatYear(y);
+        return y < 0 ? (Math.abs(y) + " BCE") : String(y);
+      };
+      footerPeriodText.textContent = fmt(state.range.start) + " — " + fmt(state.range.end);
+    }
   }, { autoZoom: true });
+
+  window.PlanetSetYear = function (year) {
+    if (timelineApi && timelineApi.setYear) timelineApi.setYear(year);
+  };
 
   // ---- settings ----
   const settings = window.PlanetSettings.create({
@@ -131,8 +181,59 @@
       if (updateCards.refreshLang) updateCards.refreshLang();
       if (timelineApi.refreshLang) timelineApi.refreshLang();
       if (globeApp.refresh) globeApp.refresh();
+      if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
     },
     onShowCodes(value) { document.body.classList.toggle("show-card-codes", !!value); },
+    onShowChartYears(value) {
+      window.PlanetChartOptions = window.PlanetChartOptions || {};
+      window.PlanetChartOptions.showYears = !!value;
+      if (updateCards && updateCards.refresh) updateCards.refresh();
+      if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
+    },
+    onShowChartYValues(value) {
+      window.PlanetChartOptions = window.PlanetChartOptions || {};
+      window.PlanetChartOptions.showYValues = !!value;
+      if (updateCards && updateCards.refresh) updateCards.refresh();
+      if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
+    },
+    onShowChartGrid(value) {
+      window.PlanetChartOptions = window.PlanetChartOptions || {};
+      window.PlanetChartOptions.showGrid = !!value;
+      if (updateCards && updateCards.refresh) updateCards.refresh();
+      if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
+    },
+    onHoverChartDetails(value) {
+      window.PlanetChartOptions = window.PlanetChartOptions || {};
+      window.PlanetChartOptions.hoverChartDetails = !!value;
+      if (!value) {
+        document.querySelectorAll('[data-hover-chart-details]').forEach(c => { delete c.dataset.hoverChartDetails; });
+      }
+      if (updateCards && updateCards.refresh) updateCards.refresh();
+      if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
+    },
+    onShowCardAlarm(value) {
+      window.PlanetChartOptions = window.PlanetChartOptions || {};
+      window.PlanetChartOptions.showCardAlarm = !!value;
+      // reset so toggling ON re-triggers the pulse
+      document.querySelectorAll('[data-card]').forEach(c => { c.dataset.alarmLevel='0'; c.classList.remove('card-alarm-1','card-alarm-2','card-alarm-3','card-alarm-on'); if (c._alarmTimer) { clearTimeout(c._alarmTimer); c._alarmTimer=null; } });
+      if (updateCards && updateCards.refresh) updateCards.refresh();
+      if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
+    },
+    onShowCardWarning(value) {
+      window.PlanetChartOptions = window.PlanetChartOptions || {};
+      window.PlanetChartOptions.showCardWarning = !!value;
+      // reset so toggling ON re-triggers
+      document.querySelectorAll('[data-card-warning]').forEach(el => { el.dataset.warnKey=''; el.dataset.type=''; el.classList.remove('is-on'); el.hidden=true; el.innerHTML=''; if(el._warnTimer){clearTimeout(el._warnTimer); el._warnTimer=null;} if(el._warnHideTimer){clearTimeout(el._warnHideTimer); el._warnHideTimer=null;} });
+      if (updateCards && updateCards.refresh) updateCards.refresh();
+      if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
+    },
+    onPeriodPosition(value) {
+      const top = document.getElementById("timelineRangeLabel");
+      const bottom = document.getElementById("footerPeriod");
+      const pos = value === "top" ? "top" : "bottom";
+      if (top) top.style.display = pos === "top" ? "" : "none";
+      if (bottom) bottom.style.display = pos === "bottom" ? "" : "none";
+    },
     onAutoZoom(value) { timelineApi.setAutoZoom(!!value); },
     onConnections(value) {
       window.PlanetMini.showConnections = !!value;
@@ -144,7 +245,7 @@
     onGlobeZoom(value) { globeModeZoom = value; applyGlobeZoom(); },
     onMixGlobeZoom(value) { mixZoom = value; applyGlobeZoom(); },
     onCitySize(value) { globeApp.state.cities && globeApp.state.cities.setSizeScale(value); },
-    onAutoRotate(value) { if (globeApp.setAutoRotate) globeApp.setAutoRotate(value); },
+    onAutoRotate(value) { if (globeApp.setAutoRotate) globeApp.setAutoRotate(value); if (window.PlanetNorth && window.PlanetNorth.setAutoRotate) window.PlanetNorth.setAutoRotate(value); },
     onCaptionOffsetGlobe(value) { captionOffsetGlobe = value; applyCaptionOffset(); },
     onCaptionOffsetMix(value) { captionOffsetMix = value; applyCaptionOffset(); },
     onListCeiling(value) { document.body.style.setProperty("--list-max-height", "calc(100% + " + (Number(value)||0) + "px)"); },
@@ -173,6 +274,25 @@
 
   // ---- civilization events editor ----
   initCivilizationEditor();
+
+  // Welcome WASD hint: periodically morph key labels into arrows (and back)
+  (function startKeycapHint() {
+    const chars = Array.from(document.querySelectorAll('.keycap-char[data-keycap][data-arrow]'));
+    if (!chars.length) return;
+    const show = (arrow) => {
+      chars.forEach(el => el.classList.add('keycap-swapping'));
+      setTimeout(() => {
+        chars.forEach(el => {
+          el.textContent = arrow ? el.dataset.arrow : el.dataset.keycap.toUpperCase();
+          el.classList.remove('keycap-swapping');
+        });
+      }, 420);
+    };
+    setInterval(() => {
+      show(true);
+      setTimeout(() => show(false), 1800);
+    }, 6000);
+  })();
 
   function initCivilizationEditor() {
     const P = window.PlanetCivilizations;
@@ -298,6 +418,111 @@
       });
     });
   }
+  // ---- welcome overlay (first launch) ----
+  const welcomeOverlay = document.getElementById("welcomeOverlay");
+  const welcomeClose = document.getElementById("welcomeClose");
+  const WELCOME_KEY = "planet-welcome-seen-v1";
+  function closeWelcome() {
+    if (!welcomeOverlay) return;
+    welcomeOverlay.hidden = true;
+    try { localStorage.setItem(WELCOME_KEY, "1"); } catch (_) {}
+  }
+  if (welcomeOverlay) {
+    let seen = false;
+    try { seen = localStorage.getItem(WELCOME_KEY) === "1"; } catch (_) {}
+    if (!seen) welcomeOverlay.hidden = false;
+  }
+  if (welcomeClose) welcomeClose.addEventListener("click", closeWelcome);
+  if (welcomeOverlay) welcomeOverlay.addEventListener("click", (e) => { if (e.target === welcomeOverlay) closeWelcome(); });
+
+  // ---- keyboard controls ----
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = (el.tagName || "").toLowerCase();
+    if (tag === "textarea" || tag === "select") return true;
+    if (tag === "input") {
+      const type = (el.getAttribute("type") || "text").toLowerCase();
+      // Allow range/checkbox/radio so WASD works after timeline/settings interaction.
+      if (type === "range" || type === "checkbox" || type === "radio" || type === "button") return false;
+      return true;
+    }
+    if (el.isContentEditable) return true;
+    return false;
+  }
+  function animateYearTo(targetYear, durationMs) {
+    const start = timelineApi.getYear ? timelineApi.getYear() : 0;
+    const end = targetYear;
+    if (start === end) return;
+    const startTs = performance.now();
+    function step(ts) {
+      const t = Math.min(1, (ts - startTs) / durationMs);
+      const ease = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2;
+      timelineApi.setYear(Math.round(start + (end - start) * ease));
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isTypingTarget(document.activeElement)) return;
+    const code = e.code || "";
+    const key = (e.key || "").toLowerCase();
+    if (key === "escape" && welcomeOverlay && !welcomeOverlay.hidden) { closeWelcome(); return; }
+
+    if (code === "KeyL" && e.shiftKey) {
+      e.preventDefault();
+      const i18nApi = window.PlanetMini && window.PlanetMini.i18n;
+      if (i18nApi && i18nApi.getLang && i18nApi.setLang) {
+        const next = i18nApi.getLang() === "ru" ? "en" : "ru";
+        const langSelect = document.getElementById("langSelect");
+        if (langSelect) {
+          langSelect.value = next;
+          langSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        } else {
+          i18nApi.setLang(next);
+          if (updateCards && updateCards.refreshLang) updateCards.refreshLang();
+          if (timelineApi && timelineApi.refreshLang) timelineApi.refreshLang();
+          if (globeApp && globeApp.refresh) globeApp.refresh();
+          if (window.PlanetNorth && window.PlanetNorth.refresh) window.PlanetNorth.refresh();
+        }
+      }
+      return;
+    }
+
+    const isArrow = (code === "ArrowUp" || code === "ArrowDown" || code === "ArrowLeft" || code === "ArrowRight");
+    const handled = (code === "KeyW" || code === "KeyA" || code === "KeyS" || code === "KeyD" || code === "KeyP" || isArrow);
+    if (handled && document.activeElement && document.activeElement !== document.body) {
+      const t = (document.activeElement.tagName || "").toLowerCase();
+      const type = (document.activeElement.getAttribute && (document.activeElement.getAttribute("type") || "").toLowerCase()) || "";
+      const textLike = t === "textarea" || (t === "input" && !["range","checkbox","radio","button"].includes(type));
+      if (!textLike) document.activeElement.blur();
+    }
+    // Physical key codes: works on Russian layout too. Arrow keys mirror WASD.
+    if (code === "KeyW" || code === "ArrowUp") { if (currentScreen === "north") return; if (timelineApi.setZoomed) timelineApi.setZoomed(true); e.preventDefault(); return; }
+    if (code === "KeyS" || code === "ArrowDown") { if (currentScreen === "north") return; if (timelineApi.setZoomed) timelineApi.setZoomed(false); e.preventDefault(); return; }
+    if (code === "KeyP") {
+      e.preventDefault();
+      const st = timelineApi.getState ? timelineApi.getState() : null;
+      const range = (st && st.range) ? st.range : { start: -10000, end: 2026 };
+      const zoomed = timelineApi.isZoomed ? timelineApi.isZoomed() : false;
+      const start = zoomed ? 1850 : range.start;
+      if (timelineApi.setYear) timelineApi.setYear(start);
+      const btn = document.getElementById("playButton");
+      if (btn && !btn.classList.contains("playing")) btn.click();
+      return;
+    }
+    if (code === "KeyA" || code === "KeyD" || code === "ArrowLeft" || code === "ArrowRight") {
+      e.preventDefault();
+      const zoomed = timelineApi.isZoomed ? timelineApi.isZoomed() : false;
+      const duration = zoomed ? 1000 : 2000;
+      const st = timelineApi.getState ? timelineApi.getState() : null;
+      const range = (st && st.range) ? st.range : { start: -10000, end: 2026 };
+      const target = (code === "KeyA" || code === "ArrowLeft") ? range.start : range.end;
+      animateYearTo(target, duration);
+      return;
+    }
+  });
+
   // ---- avatar upload in settings (civilization places) ----
   const civAvatarHost = document.getElementById("civilizationAvatarUpload");
   function renderCivilizationAvatarUpload() {

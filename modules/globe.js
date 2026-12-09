@@ -24,8 +24,41 @@
     { year: 1850,   label: "1850 год",         labelEn: "1850 CE",    src: "assets/forest/forest-1850ad.png" },
     { year: 1900,   label: "1900 год",         labelEn: "1900 CE",    src: "assets/forest/forest-1900ad.png" },
     { year: 1950,   label: "1950 год",         labelEn: "1950 CE",    src: "assets/forest/forest-1950ad.png" },
-    { year: 2000,   label: "2000 год",         labelEn: "2000 CE",    src: "assets/forest/forest-2000ad.png" },
+    {
+      year: 2000,
+      label: "2000 год",
+      labelEn: "2000 CE",
+      src: "assets/forest/forest-2000ad-with-british-isles.png",
+      supplement: "British Isles · separately modelled forest on previously unmodelled land; not a HYDE observation"
+    },
     { year: 2017,   label: "2017 год",         labelEn: "2017 CE",    src: "assets/forest/forest-2026ad.png" }
+  ];
+
+  // Sea ice slices. Paleo/holocene slices are schematic/modelled (latitude-band
+  // reconstruction consistent with published Holocene patterns) to provide a
+  // continuous 12k-year series; the 2000 slice is a real satellite observation.
+  // Keep separate from ICE_SLICES (land ice sheets).
+  const SEA_ICE_SLICES = [
+    { year: -12000, src: "assets/north/sea-ice-12ka.png",   label: "12 ka (schematic)", labelEn: "12 ka (schematic)", schematic: true },
+    { year: -11000, src: "assets/north/sea-ice-11ka.png",   label: "11 ka (схема)",    labelEn: "11 ka (schematic)", schematic: true },
+    { year: -10000, src: "assets/north/sea-ice-10ka.png",   label: "10 ka (схема)",    labelEn: "10 ka (schematic)", schematic: true },
+    { year: -8000,  src: "assets/north/sea-ice-8ka.png",    label: "8 ka (схема)",     labelEn: "8 ka (schematic)",  schematic: true },
+    { year: -6000,  src: "assets/north/sea-ice-6ka.png",    label: "6 ka (схема)",     labelEn: "6 ka (schematic)",  schematic: true },
+    { year: -4000,  src: "assets/north/sea-ice-4ka.png",    label: "4 ka (схема)",     labelEn: "4 ka (schematic)",  schematic: true },
+    { year: -2000,  src: "assets/north/sea-ice-2ka.png",    label: "2 ka (схема)",     labelEn: "2 ka (schematic)",  schematic: true },
+    { year: 0,      src: "assets/north/sea-ice-0ad.png",    label: "0 (схема)",        labelEn: "0 CE (schematic)",  schematic: true },
+    { year: 1000,   src: "assets/north/sea-ice-1000ad.png", label: "1000 (схема)",     labelEn: "1000 CE (schematic)", schematic: true },
+    { year: 1500,   src: "assets/north/sea-ice-1500ad.png", label: "1500 (схема)",     labelEn: "1500 CE (schematic)", schematic: true },
+    { year: 1850,   src: "assets/north/sea-ice-1850ad.png", label: "1850 (схема)",     labelEn: "1850 CE (schematic)", schematic: true },
+    {
+      year: 2000,
+      month: 9,
+      src: "assets/sea-ice-concentration-2000-09.png",
+      label: "September 2000 (NSIDC)",
+      labelEn: "September 2000 (NSIDC)",
+      source: "NOAA/NSIDC G02202 v6 · monthly northern CDR · September 2000",
+      doi: "10.7265/b18j-z797"
+    }
   ];
 
   const SIZE = 560;
@@ -91,6 +124,7 @@
     atmosphere.width = atmosphere.height = SIZE;
 
     let yaw = -0.28;
+    let pitch = 0; // radians; positive tilts north toward viewer
     let currentIce = null;
     let currentForest = null;
     let currentYear = 2026;
@@ -99,6 +133,14 @@
     let forestOpacity = 0.55;
     let forestHue = 125;
     let landHueShift = 0;
+    let iceOpacity = 1;
+    let permafrostSrc = null;
+    let permafrostOpacity = 0.42;
+    // Translucent white with only a cool blue-violet tint; PNG alpha carries extent.
+    let permafrostColor = [244, 242, 255];
+    let seaIceSrc = null;
+    let seaIceOpacity = 0.72;
+    let seaIceColor = [229, 244, 255];
     let ready = false;
     let drawQueued = false;
 
@@ -113,6 +155,10 @@
       icePixels: {},
       forestImages: {},
       forestPixels: {},
+      permafrostImages: {},
+      permafrostPixels: {},
+      seaIceImages: {},
+      seaIcePixels: {},
       elevationPixels: null,
       landColor: [70, 84, 64]
     };
@@ -183,14 +229,38 @@
 
     function nearestForest(year) {
       return FOREST_SLICES.reduce((best, slice) => {
-        return Math.abs(slice.year - year) < Math.abs(best.year - year) ? slice : best;
+        const d = Math.abs(slice.year - year);
+        const bd = Math.abs(best.year - year);
+        // Stabilize boundary between 2000 and 2017 slices (British Isles supplement differs).
+        if ((slice.year === 2017 && best.year === 2000) || (slice.year === 2000 && best.year === 2017)) {
+          const pick2017 = year >= 2010;
+          const want = pick2017 ? 2017 : 2000;
+          return (slice.year === want ? slice : best);
+        }
+        return d < bd ? slice : best;
       }, FOREST_SLICES[0]);
+    }
+
+    function nearestSeaIce(year) {
+      const y = Math.round(Number(year));
+      if (!Number.isFinite(y)) return null;
+      // Paleo/holocene schematic slices cover 12k years; real satellite observation at 2000.
+      if (y < -12000 || y > 2035) return null;
+      return SEA_ICE_SLICES.reduce((best, slice) => {
+        return Math.abs(slice.year - y) < Math.abs(best.year - y) ? slice : best;
+      }, SEA_ICE_SLICES[0]);
     }
 
     function rotateToWorld(x, y, z) {
       const cy = Math.cos(yaw);
       const sy = Math.sin(yaw);
-      return { x: x * cy + z * sy, y, z: -x * sy + z * cy };
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
+      // inverse pitch
+      const y1 = y * cp + z * sp;
+      const z1 = -y * sp + z * cp;
+      // inverse yaw
+      return { x: x * cy + z1 * sy, y: y1, z: -x * sy + z1 * cy };
     }
 
     function mapIndex(lat, lon, width, height) {
@@ -282,13 +352,44 @@
 
           const forest = buffers.forestPixels[currentForest ? currentForest.src : ""];
           if (forest && forestOpacity > 0) {
-            const fa = (forest.data[si + 3] / 255) * forestOpacity;
-            if (fa > 0) {
-              if (isLand) {
-                rr = rr * (1 - fa) + fColor[0] * fa;
-                gg = gg * (1 - fa) + fColor[1] * fa;
-                bb = bb * (1 - fa) + fColor[2] * fa;
-              }
+            const forestPoint = mapIndex(lat, lon, forest.width, forest.height);
+            const fa = (forest.data[forestPoint.index + 3] / 255) * forestOpacity;
+            if (fa > 0 && isLand) {
+              rr = rr * (1 - fa) + fColor[0] * fa;
+              gg = gg * (1 - fa) + fColor[1] * fa;
+              bb = bb * (1 - fa) + fColor[2] * fa;
+            }
+          }
+
+          const permafrost = buffers.permafrostPixels[permafrostSrc || ""];
+          if (permafrost && permafrostOpacity > 0) {
+            const permafrostPoint = mapIndex(lat, lon, permafrost.width, permafrost.height);
+            const pi = permafrostPoint.index;
+            const pa = (permafrost.data[pi + 3] / 255) * permafrostOpacity;
+            if (pa > 0 && isLand) {
+              // Translucent white / cool blue-violet overlay; PNG alpha carries PFR extent.
+              const pr = permafrost.data[pi] ?? permafrostColor[0];
+              const pg = permafrost.data[pi + 1] ?? permafrostColor[1];
+              const pb = permafrost.data[pi + 2] ?? permafrostColor[2];
+              rr = rr * (1 - pa) + pr * pa;
+              gg = gg * (1 - pa) + pg * pa;
+              bb = bb * (1 - pa) + pb * pa;
+            }
+          }
+
+          // Sea ice is an ocean-only concentration overlay, independent of land ice.
+          const seaIce = buffers.seaIcePixels[seaIceSrc || ""];
+          if (seaIce && seaIceOpacity > 0 && !isLand) {
+            const seaIcePoint = mapIndex(lat, lon, seaIce.width, seaIce.height);
+            const sai = seaIcePoint.index;
+            const sa = (seaIce.data[sai + 3] / 255) * seaIceOpacity;
+            if (sa > 0) {
+              const sir = seaIce.data[sai] ?? seaIceColor[0];
+              const sig = seaIce.data[sai + 1] ?? seaIceColor[1];
+              const sib = seaIce.data[sai + 2] ?? seaIceColor[2];
+              rr = rr * (1 - sa) + sir * sa;
+              gg = gg * (1 - sa) + sig * sa;
+              bb = bb * (1 - sa) + sib * sa;
             }
           }
 
@@ -296,7 +397,7 @@
           const iceG = palette && palette.ice ? palette.ice[1] : ice.data[si + 1];
           const iceB = palette && palette.ice ? palette.ice[2] : ice.data[si + 2];
 
-          const alpha = ice.data[si + 3] / 255;
+          const alpha = (ice.data[si + 3] / 255) * iceOpacity;
           let R = Math.round((rr * (1 - alpha) + iceR * alpha) * shade);
           let G = Math.round((gg * (1 - alpha) + iceG * alpha) * shade);
           let B = Math.round((bb * (1 - alpha) + iceB * alpha) * shade);
@@ -316,6 +417,91 @@
       context.putImageData(out, 0, 0);
     }
 
+    // Diagnostic, not an automatic scientific verdict: permafrost can occur
+    // under forest. Callers can pass a verified conflict region or inspect the
+    // current schematic's overlap before deciding whether to mask it.
+    function scanForestPermafrostConflicts(region) {
+      const forest = buffers.forestPixels[currentForest ? currentForest.src : ""];
+      const permafrost = buffers.permafrostPixels[permafrostSrc || ""];
+      const empty = {
+        forestPixels: 0,
+        permafrostPixels: 0,
+        overlapPixels: 0,
+        overlapFractionOfForest: 0,
+        overlapFractionOfPermafrost: 0,
+        southernmostConflictLat: null,
+        southernmostConflictLon: null,
+        region: region || null,
+        scientificNote: "Overlap alone does not mean permafrost is absent; verify a source for this period and region."
+      };
+      if (!forest || !permafrost) return empty;
+
+      let inScope = () => true;
+      if (region) {
+        const west = Number(region.west);
+        const east = Number(region.east);
+        const south = Number(region.south);
+        const north = Number(region.north);
+        inScope = (latDeg, lonDeg) => {
+          const longitudeInside = west <= east
+            ? lonDeg >= west && lonDeg <= east
+            : lonDeg >= west || lonDeg <= east;
+          return latDeg >= south && latDeg <= north && longitudeInside;
+        };
+      }
+
+      let forestPixels = 0;
+      let permafrostPixels = 0;
+      let overlapPixels = 0;
+      let southernmostConflictLat = null;
+      let southernmostConflictLon = null;
+      let southernmostConflictKey = Infinity;
+
+      const width = permafrost.width;
+      const height = permafrost.height;
+      for (let py = 0; py < height; py++) {
+        const latDeg = (0.5 - (py + 0.5) / height) * 180;
+        for (let px = 0; px < width; px++) {
+          const lonDeg = ((px + 0.5) / width - 0.5) * 360;
+          if (!inScope(latDeg, lonDeg)) continue;
+
+          const pm = mapIndex(latDeg * Math.PI / 180, lonDeg * Math.PI / 180, width, height);
+          const pmPresent = permafrost.data[pm.index + 3] > 32;
+          let forestPresent = false;
+          if (forest.width === width && forest.height === height) {
+            forestPresent = forest.data[pm.index + 3] > 32;
+          } else {
+            const forestPoint = mapIndex(latDeg * Math.PI / 180, lonDeg * Math.PI / 180, forest.width, forest.height);
+            forestPresent = forest.data[forestPoint.index + 3] > 32;
+          }
+
+          if (pmPresent) permafrostPixels++;
+          if (forestPresent) forestPixels++;
+          if (pmPresent && forestPresent) {
+            overlapPixels++;
+            // Longitude is retained for inspection; southernmost means minimum latitude.
+            if (latDeg < southernmostConflictKey) {
+              southernmostConflictKey = latDeg;
+              southernmostConflictLat = latDeg;
+              southernmostConflictLon = lonDeg;
+            }
+          }
+        }
+      }
+
+      return {
+        forestPixels,
+        permafrostPixels,
+        overlapPixels,
+        overlapFractionOfForest: forestPixels ? overlapPixels / forestPixels : 0,
+        overlapFractionOfPermafrost: permafrostPixels ? overlapPixels / permafrostPixels : 0,
+        southernmostConflictLat,
+        southernmostConflictLon,
+        region: region || null,
+        scientificNote: empty.scientificNote
+      };
+    }
+
     function projectTexture(latDeg, lonDeg, cx, cy, r, width, height) {
       const lat = latDeg * Math.PI / 180;
       const lon = lonDeg * Math.PI / 180;
@@ -324,9 +510,13 @@
       const wz = Math.cos(lat) * Math.cos(lon);
       const cyaw = Math.cos(yaw);
       const syaw = Math.sin(yaw);
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
       const vx = wx * cyaw - wz * syaw;
-      const vy = wy;
-      const vz = wx * syaw + wz * cyaw;
+      const vy0 = wy;
+      const vz0 = wx * syaw + wz * cyaw;
+      const vy = vy0 * cp - vz0 * sp;
+      const vz = vy0 * sp + vz0 * cp;
       return { x: cx + vx * r, y: cy - vy * r, z: vz, u: (lonDeg + 180) / 360 * width, v: (90 - latDeg) / 180 * height };
     }
 
@@ -411,7 +601,26 @@
             drawTexturedQuad(forest, quad);
             context.restore();
           }
-          drawTexturedQuad(ice, quad);
+          const permafrostImg = permafrostSrc ? buffers.permafrostImages[permafrostSrc] : null;
+          if (permafrostImg && permafrostOpacity > 0) {
+            context.save();
+            context.globalAlpha = permafrostOpacity;
+            drawTexturedQuad(permafrostImg, quad);
+            context.restore();
+          }
+          const seaIceImg = seaIceSrc ? buffers.seaIceImages[seaIceSrc] : null;
+          if (seaIceImg && seaIceOpacity > 0) {
+            context.save();
+            context.globalAlpha = seaIceOpacity;
+            drawTexturedQuad(seaIceImg, quad);
+            context.restore();
+          }
+          if (iceOpacity > 0) {
+            context.save();
+            context.globalAlpha = iceOpacity;
+            drawTexturedQuad(ice, quad);
+            context.restore();
+          }
         }
       }
     }
@@ -484,7 +693,7 @@
       });
     }
 
-    function setYear(year) {
+    function setYear(year, month) {
       currentYear = year;
       const ice = nearestIce(year);
       const iceChanged = !currentIce || currentIce.src !== ice.src;
@@ -492,10 +701,20 @@
       const forest = nearestForest(year);
       const forestChanged = !currentForest || currentForest.src !== forest.src;
       currentForest = forest;
+
+      // Sea ice display temporarily disabled in Globe (keep code/data for later re-enable).
+      // const seaIceSlice = nearestSeaIce(year);
+      // const nextSeaIceSrc = seaIceSlice ? seaIceSlice.src : null;
+      // const seaIceChanged = nextSeaIceSrc !== seaIceSrc;
+      // seaIceSrc = nextSeaIceSrc;
+      // if (seaIceSlice) loadSeaIce(seaIceSlice.src);
+      const seaIceChanged = seaIceSrc !== null;
+      seaIceSrc = null;
+
       const sea = seaLevelAt(year);
       const seaChanged = Math.abs(sea - lastDrawnSeaLevel) > 0.15;
       currentSeaLevel = sea;
-      if (ready && (iceChanged || forestChanged || seaChanged)) queueDraw();
+      if (ready && (iceChanged || forestChanged || seaChanged || seaIceChanged)) queueDraw();
     }
 
     function setForestOpacity(value) {
@@ -517,6 +736,77 @@
       if (next === forestHue) return;
       forestHue = next;
       if (ready) queueDraw();
+    }
+
+    function setPermafrost(src, opacity) {
+      const nextSrc = src || null;
+      const nextOpacity = opacity == null ? permafrostOpacity : Math.max(0, Math.min(1, Number(opacity)));
+      const changed = nextSrc !== permafrostSrc || Math.abs(nextOpacity - permafrostOpacity) > 0.001;
+      permafrostSrc = nextSrc;
+      permafrostOpacity = nextOpacity;
+      if (changed && ready) queueDraw();
+    }
+
+    function setPermafrostOpacity(value) {
+      const next = Math.max(0, Math.min(1, Number(value)));
+      if (Math.abs(next - permafrostOpacity) < 0.001) return;
+      permafrostOpacity = next;
+      if (ready) queueDraw();
+    }
+
+    function setSeaIce(src, opacity) {
+      const nextSrc = src || null;
+      const nextOpacity = opacity == null ? seaIceOpacity : Math.max(0, Math.min(1, Number(opacity)));
+      const changed = nextSrc !== seaIceSrc || Math.abs(nextOpacity - seaIceOpacity) > 0.001;
+      seaIceSrc = nextSrc;
+      seaIceOpacity = nextOpacity;
+      if (changed && ready) queueDraw();
+    }
+
+    function setSeaIceOpacity(value) {
+      const next = Math.max(0, Math.min(1, Number(value)));
+      if (Math.abs(next - seaIceOpacity) < 0.001) return;
+      seaIceOpacity = next;
+      if (ready) queueDraw();
+    }
+
+    function loadSeaIce(src) {
+      if (!src) return Promise.resolve(null);
+      if (buffers.seaIcePixels[src]) return Promise.resolve(buffers.seaIceImages[src]);
+      const key = src.replace("assets/", "");
+      const url = assetSource(key);
+      return loadImage(url).then(img => {
+        buffers.seaIceImages[src] = img;
+        buffers.seaIcePixels[src] = readablePixels(img);
+        if (ready) queueDraw();
+        return img;
+      }).catch(err => {
+        console.warn("Failed to load sea-ice layer", src, err);
+        return null;
+      });
+    }
+
+    function setIceOpacity(value) {
+      const next = Math.max(0, Math.min(1, Number(value)));
+      if (Math.abs(next - iceOpacity) < 0.001) return;
+      iceOpacity = next;
+      if (ready) queueDraw();
+    }
+
+    function loadPermafrost(src) {
+      if (!src) return Promise.resolve(null);
+      if (buffers.permafrostPixels[src]) return Promise.resolve(buffers.permafrostImages[src]);
+      const key = src.replace("assets/", "");
+      const url = assetSource(key);
+      return loadImage(url).then(img => {
+        buffers.permafrostImages[src] = img;
+        buffers.permafrostPixels[src] = readablePixels(img);
+        if (ready) queueDraw();
+        return img;
+      }).catch(err => {
+        console.warn("Failed to load permafrost layer", src, err);
+        return null;
+      });
     }
 
     // Select a visual theme for the planet itself (not the UI). Unknown ids fall back to classic.
@@ -541,6 +831,14 @@
       return yaw;
     }
 
+    function setPitch(value) {
+      pitch = value;
+    }
+
+    function getPitch() {
+      return pitch;
+    }
+
     function project(latDeg, lonDeg) {
       const lat = latDeg * Math.PI / 180;
       const lon = lonDeg * Math.PI / 180;
@@ -549,11 +847,16 @@
       const wz = Math.cos(lat) * Math.cos(lon);
       const cyaw = Math.cos(yaw);
       const syaw = Math.sin(yaw);
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
       const vx = wx * cyaw - wz * syaw;
-      const vz = wx * syaw + wz * cyaw;
+      const vy0 = wy;
+      const vz0 = wx * syaw + wz * cyaw;
+      const vy = vy0 * cp - vz0 * sp;
+      const vz = vy0 * sp + vz0 * cp;
       return {
         x: SIZE / 2 + vx * RADIUS,
-        y: SIZE / 2 - wy * RADIUS,
+        y: SIZE / 2 - vy * RADIUS,
         z: vz
       };
     }
@@ -629,6 +932,8 @@
       setYear,
       setYaw,
       getYaw,
+      setPitch,
+      getPitch,
       project,
       hitIce,
       size: SIZE,
@@ -640,10 +945,19 @@
       setForestOpacity,
       setForestHue,
       setLandHue,
+      setIceOpacity,
+      setPermafrost,
+      setPermafrostOpacity,
+      loadPermafrost,
+      scanForestPermafrostConflicts,
+      setSeaIce,
+      setSeaIceOpacity,
+      loadSeaIce,
+      getSeaIce: () => seaIceSrc,
       setTheme,
       getTheme
     };
   }
 
-  window.PlanetGlobe = { create, ICE_SLICES, FOREST_SLICES };
+  window.PlanetGlobe = { create, ICE_SLICES, FOREST_SLICES, SEA_ICE_SLICES };
 })();

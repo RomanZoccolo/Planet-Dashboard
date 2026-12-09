@@ -1,0 +1,35 @@
+{
+  "dataset": "ESA Permafrost Climate Change Initiative (Permafrost_cci): Permafrost extent for the Northern Hemisphere, v5.0",
+  "package_catalogue": "https://catalogue.ceda.ac.uk/uuid/c116848868054e18a9f5a51d68c3ad21",
+  "source_catalogue": "https://catalogue.ceda.ac.uk/uuid/d235665772ec4b558e9a89ac85595e71",
+  "dataset_doi": "https://doi.org/10.5285/d235665772ec4b558e9a89ac85595e71",
+  "v5_components": {
+    "PFR_NH": "https://dx.doi.org/10.5285/d235665772ec4b558e9a89ac85595e71",
+    "PFR_Antarctica": "https://dx.doi.org/10.5285/25447c253cbe435b937347756fe47146",
+    "MAGT_NH": "https://dx.doi.org/10.5285/5675b0be944f45a8af0e7ddbeb47a011",
+    "MAGT_Antarctica": "https://dx.doi.org/10.5285/88380c00ad79414ab1a30d3cd4cb7ad9",
+    "ALT_NH": "https://dx.doi.org/10.5285/a6fbedd8ee5b472c8e84e55f746c1704",
+    "ALT_Antarctica": "https://dx.doi.org/10.5285/9580c512bb474d00b1e0ee554e219bb7"
+  },
+  "temporal_coverage": "1997-2023 (annual, 1 km) for v5 package; dashboard uses 2000 PFR as observation anchor",
+  "source_file": "https://dap.ceda.ac.uk/neodc/esacci/permafrost/data/permafrost_extent/L4/area4/pp/v05.0/northern_hemisphere/2000/ESACCI-PERMAFROST-L4-PFR-ERA5_MODISLST_BIASCORRECTED-AREA4_PP-2000-fv05.0.nc?download=1",
+  "license": "https://artefacts.ceda.ac.uk/licences/specific_licences/esacci_permafrost_terms_and_conditions.pdf",
+  "citation": "Westermann, S. et al. (2025): ESA Permafrost Climate Change Initiative (Permafrost_cci): Permafrost extent for the Northern Hemisphere, v5.0. NERC EDS CEDA. doi:10.5285/d235665772ec4b558e9a89ac85595e71",
+  "dashboard_note": "Map: 2003–2023 real CCI v5 PFR yearly slices sampled from CEDA (0.5° render), 2024 held as last reliable (2023 data), before 2003 modelled trend overlays. 2000 is observation anchor. Chart: 1997–2023 yearly CCI v5 PFR fraction-weighted area (3yr smoothed) + modelled extensions. Obu et al. 2019 provides 2000–2016 mean context (area ~13.9 Mkm²).",
+  "webgis": "https://maps.awi.de",
+  "additional_records": [
+    "Rock glacier inventories (WebMAPS, University Fribourg)",
+    "Circumpolar landcover units v2.0 (Zenodo 14235736)",
+    "Days with potential alteration of ground temperature through rain on snow (Zenodo 7575927)"
+  ],
+  "reference_papers": [
+    {
+      "title": "Northern Hemisphere permafrost map based on TTOP modelling for 2000–2016 at 1 km2 scale",
+      "authors": "Obu, J. et al.",
+      "year": 2019,
+      "journal": "Earth-Science Reviews",
+      "doi": "https://doi.org/10.1016/j.earscirev.2019.04.023",
+      "note": "Permafrost area (MAGT<0°C) ~13.9e6 km2; permafrost region ~20.8e6 km2. Mean 2000–2016 TTOP product (context for trend, not yearly slices)."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "dataset": "NOAA/NSIDC Climate Data Record of Passive Microwave Sea Ice Concentration, G02202, Version 6",
+  "source_catalogue": "https://nsidc.org/data/g02202",
+  "dataset_doi": "https://doi.org/10.7265/b18j-z797",
+  "source_file": "https://noaadata.apps.nsidc.org/NOAA/G02202_V6/north/monthly/sic_psn25_200009_F13_v06r00.nc",
+  "downloaded_source_sha256": "aceb27e4da013572180773b399a422d5936f837c50acc4334df3bdb9050a5bc1",
+  "license": "No constraints on data access or use (NetCDF); cite NSIDC source; check current NSIDC citation/license terms",
+  "citation": "Meier, W. N., Fetterer, F., Windnagel, A. K., Stewart, J. S. & Stafford, T. (2026). NOAA/NSIDC Climate Data Record of Passive Microwave Sea Ice Concentration. (G02202, Version 6). Boulder, Colorado USA. National Snow and Ice Data Center. https://doi.org/10.7265/b18j-z797.",
+  "year": 2000,
+  "month": 9,
+  "hemisphere": "north",
+  "period": "monthly September 2000",
+  "source_variable": "cdr_seaice_conc_monthly",
+  "source_standard_name": "sea_ice_area_fraction",
+  "source_units": "1; raw uint8 valid_range=0..100 with scale_factor=0.01; concentration=raw*0.01; _FillValue=255",
+  "source_fill_value": 255,
+  "source_scale_factor": 0.009999999776482582,
+  "source_grid": {
+    "crs": "EPSG:3411",
+    "proj4": "+proj=stere +lat_0=90 +lat_ts=70 +lon_0=-45 +k=1 +x_0=0 +y_0=0 +a=6378273 +b=6356889.449 +units=m +no_defs",
+    "x_resolution_m": 25,
+    "y_resolution_m": 25,
+    "width": 304,
+    "height": 448
+  },
+  "output_grid": {
+    "crs": "EPSG:4326",
+    "width": 720,
+    "height": 360,
+    "resolution_degrees": 0.5,
+    "extent": [
+      -180,
+      -90,
+      180,
+      90
+    ]
+  },
+  "sampling": "nearest source cell after EPSG:4326→EPSG:3411 transform; concentration fraction 0..1 stored as PNG alpha; no-data, land, pole hole and open-water concentration=0 are transparent unless separately encoded; no inpainting; output RGB translucent ice white; renderer multiplies alpha by seaIceOpacity and applies only on !isLand",
+  "output_rgb": [
+    229,
+    244,
+    255
+  ],
+  "renderer_sea_ice_opacity": 0.72,
+  "valid_output_cells": 17925,
+  "nonzero_concentration_cells": 17925,
+  "max_concentration_output": 1.0,
+  "historical_scope": "One real monthly satellite frame; not full historical modelling. Historical modelling datasets researched separately: ORAS5, PIOMAS, PIOMAS-20C, HadISST1, CMIP6 historical."
+}

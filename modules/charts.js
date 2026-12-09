@@ -25,16 +25,26 @@
     const rect = host.getBoundingClientRect();
     const width = Math.max(100, Math.round(rect.width));
     const height = Math.max(72, Math.round(rect.height));
+    const opts = window.PlanetChartOptions || {};
+    const card = host && host.closest ? host.closest('[data-card]') : null;
+    const hoverDetails = !!(card && card.dataset.hoverChartDetails === '1' && opts.hoverChartDetails);
+    const showYears = (!opts || opts.showYears !== false) || hoverDetails;
     return {
       width,
       height,
-      padX: Math.max(8, Math.min(16, width * 0.025)),
-      padY: Math.max(12, Math.min(22, height * 0.18))
+      padX: 4,
+      padY: Math.max(10, Math.min(18, height * 0.14)),
+      // Keep bottom padding stable to avoid layout jump on hover detail toggle.
+      padBottom: Math.max(14, Math.min(18, height * 0.16)),
+      showYears,
+      hoverDetails
     };
   }
   function yFor(value, domain, box) {
     const ratio = Math.max(0, Math.min(1, (value - domain[0]) / (domain[1] - domain[0] || 1)));
-    return box.height - box.padY - ratio * (box.height - box.padY * 2);
+    const top = box.padY;
+    const bottom = box.height - (box.padBottom || box.padY);
+    return bottom - ratio * (bottom - top);
   }
   function pathFor(rows, valueAt, domain, range, box) {
     return rows.map((row, index) => {
@@ -50,9 +60,58 @@
     const lower = usable.slice().reverse().map(row => [xFor(row.year, range, box), yFor(row.lower, domain, box)]);
     return upper.concat(lower).map((point, index) => (index ? "L" : "M") + point[0].toFixed(2) + " " + point[1].toFixed(2)).join(" ") + " Z";
   }
+  function gridFor(domain, box) {
+    const opts = window.PlanetChartOptions || {};
+    const hoverDetails = !!(box && box.hoverDetails);
+    const showGrid = !!opts.showGrid || hoverDetails;
+    const showY = !!opts.showYValues || hoverDetails;
+    if (!showGrid && !showY) return "";
+    if (!domain || !Number.isFinite(domain[0]) || !Number.isFinite(domain[1])) return "";
+    const min = domain[0], max = domain[1];
+    const span = max - min || 1;
+    const rawStep = span / 4;
+    const pow = Math.pow(10, Math.floor(Math.log10(Math.abs(rawStep) || 1)));
+    const m = rawStep / pow;
+    const step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * pow;
+    let parts = [];
+    const top = box.padY;
+    const bottom = box.height - (box.padBottom || box.padY);
+    for (let v = Math.ceil(min / step) * step; v <= max + step * 0.001; v += step) {
+      const y = yFor(v, domain, box);
+      if (y < top - 2 || y > bottom + 2) continue;
+      if (showGrid) parts.push('<line x1="' + box.padX + '" y1="' + y.toFixed(1) + '" x2="' + (box.width - box.padX) + '" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>');
+      if (showY) {
+        const abs = Math.abs(v);
+        const label = abs >= 1000000 ? (v/1000000).toFixed(1)+'M' : abs >= 1000 ? (v/1000).toFixed(1)+'k' : (Math.round(v * 100) / 100).toString();
+        parts.push('<text x="' + (box.padX) + '" y="' + Math.max(top + 7, y - 2).toFixed(1) + '" font-size="7" fill="#5f5a4a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">' + label + '</text>');
+      }
+    }
+    return parts.join("");
+  }
+  function yearLabelsFor(range, box) {
+    if (!box.showYears || !range) return "";
+    const span = (range.end - range.start) || 1;
+    let ticks = [];
+    if (span <= 260) {
+      [1850, 1900, 1950, 2000, 2020].forEach(y => { if (y >= range.start && y <= range.end) ticks.push(y); });
+    } else if (span <= 3000) {
+      const step = 500;
+      for (let y = Math.ceil(range.start / step) * step; y <= range.end; y += step) ticks.push(y);
+    } else {
+      const step = span > 8000 ? 2000 : 1000;
+      for (let y = Math.ceil(range.start / step) * step; y <= range.end; y += step) ticks.push(y);
+    }
+    if (!ticks.length) { ticks = [range.start, range.end]; }
+    return ticks.map(y => {
+      const x = xFor(y, range, box).toFixed(1);
+      const label = y < 0 ? (Math.abs(y / 1000) + "k") : String(y);
+      return '<text x="' + x + '" y="' + (box.height - 2) + '" text-anchor="middle" font-size="8" fill="#5f5a4a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">' + label + '</text>';
+    }).join("");
+  }
   function markerFor(year, range, box) {
     const x = xFor(year, range, box).toFixed(2);
-    return '<line class="selected-marker" x1="' + x + '" y1="' + box.padY + '" x2="' + x + '" y2="' + (box.height - box.padY) + '"></line>';
+    const bottom = box.height - (box.padBottom || box.padY);
+    return '<line class="selected-marker" x1="' + x + '" y1="' + box.padY + '" x2="' + x + '" y2="' + bottom + '"></line>';
   }
 
   function population(host, state, box) {
@@ -68,7 +127,7 @@
       shapes.push('<path class="forecast-line" d="' + pathFor(forecastLine, row => row.value, domain, state.range, box) + '"></path>');
     }
     shapes.push(markerFor(state.year, state.range, box));
-    return shapes.join("");
+    return gridFor((typeof domain !== "undefined" ? domain : null), box) + shapes.join("");
   }
   function climate(state, box) {
     const rows = rowsInRange(SERIES.climate, state.range);
@@ -80,9 +139,16 @@
     const band = bandFor(proxy, domain, state.range, box);
     if (band) shapes.push('<path class="range-band" d="' + band + '"></path>');
     if (proxy.length) shapes.push('<path class="proxy-line" d="' + pathFor(proxy, row => row.anomaly, domain, state.range, box) + '"></path>');
+    if (proxy.length && instrumental.length) {
+      const a = proxy[proxy.length - 1];
+      const b = instrumental[0];
+      if ((b.year - a.year) > 1) {
+        shapes.push('<path class="proxy-line" d="' + pathFor([a, b], row => row.anomaly, domain, state.range, box) + '"></path>');
+      }
+    }
     if (instrumental.length) shapes.push('<path class="series-line" d="' + pathFor(instrumental, row => row.anomaly, domain, state.range, box) + '"></path>');
     shapes.push(markerFor(state.year, state.range, box));
-    return shapes.join("");
+    return gridFor((typeof domain !== "undefined" ? domain : null), box) + shapes.join("");
   }
   function naturalShareRows() {
     const land = (LAND && LAND.series) || [];
@@ -117,7 +183,7 @@
       shapes.push('<path class="series-line" d="' + pathFor(lpiRows, row => row.central * 100, domain, state.range, box) + '"></path>');
     }
     shapes.push(markerFor(state.year, state.range, box));
-    return shapes.join("");
+    return gridFor((typeof domain !== "undefined" ? domain : null), box) + shapes.join("");
   }
   function chemistry(rows, state, box) {
     const span = Math.max(1, state.range.end - state.range.start);
@@ -202,7 +268,7 @@
       }
     });
     shapes.push(markerFor(state.year, state.range, box));
-    return shapes.join("");
+    return gridFor((typeof domain !== "undefined" ? domain : null), box) + shapes.join("");
   }
   // Biology: wild mammal biomass — keep method/source segment boundary + approximate parts.
   function wildMammalBiomassChart(state, box) {
@@ -233,7 +299,7 @@
       });
     });
     shapes.push(markerFor(state.year, state.range, box));
-    return shapes.join("");
+    return gridFor((typeof domain !== "undefined" ? domain : null), box) + shapes.join("");
   }
 
   function energyStacked(state, box) {
@@ -296,7 +362,7 @@
       shapes.push('<path class="stack-area" data-source-key="' + esc(src.key) + '" d="' + d + '" fill="' + src.color + '" fill-opacity="1" stroke="none" stroke-linejoin="round"></path>');
     });
     shapes.push(markerFor(state.year, state.range, box));
-    return shapes.join("");
+    return gridFor((typeof domain !== "undefined" ? domain : null), box) + shapes.join("");
   }
 
   function seaLevelRows() {
@@ -426,7 +492,29 @@
       else if (host.dataset.cardChart === "estuaryMetalPollution") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.estuaryMetalPbEnrichment) || [], state, box);
       else if (host.dataset.cardChart === "riverSedimentErosion") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.riverSedimentErosionIndex) || [], state, box);
       else if (host.dataset.cardChart === "persistentPollutants") shapes = chemistry((window.POLLUTION_DATA && window.POLLUTION_DATA.persistentPollutantsSedimentNgG) || [], state, box);
-      host.innerHTML = '<svg viewBox="0 0 ' + box.width + ' ' + box.height + '" preserveAspectRatio="none" aria-hidden="true" style="overflow:hidden">' + shapes + '</svg>';
+      host.innerHTML = '<svg viewBox="0 0 ' + box.width + ' ' + box.height + '" preserveAspectRatio="none" aria-hidden="true" style="overflow:hidden">' + shapes + yearLabelsFor(state.range, box) + '</svg>';
+      if (window.PlanetSetYear && state && state.range) {
+        host.__chartScrub = { range: state.range, box: box };
+        if (!host.__chartScrubBound) {
+          host.__chartScrubBound = true;
+          host.style.touchAction = 'none';
+          host.style.cursor = 'ew-resize';
+          let scrubbing = false;
+          function yearFromEvent(e) {
+            const s = host.__chartScrub; if (!s) return null;
+            const rect = host.getBoundingClientRect();
+            const px = Math.min(rect.width, Math.max(0, e.clientX - rect.left));
+            const svgX = (rect.width ? (px / rect.width) : 0) * s.box.width;
+            const t = Math.min(1, Math.max(0, (svgX - s.box.padX) / (s.box.width - s.box.padX * 2)));
+            return Math.round(s.range.start + t * (s.range.end - s.range.start));
+          }
+          function emit(e) { const y = yearFromEvent(e); if (y != null && window.PlanetSetYear) window.PlanetSetYear(y); }
+          host.addEventListener('pointerdown', (e) => { scrubbing = true; if (host.setPointerCapture) host.setPointerCapture(e.pointerId); emit(e); });
+          host.addEventListener('pointermove', (e) => { if (!scrubbing) return; emit(e); });
+          host.addEventListener('pointerup', () => { scrubbing = false; });
+          host.addEventListener('pointercancel', () => { scrubbing = false; });
+        }
+      }
       if (host.dataset.cardChart === "energyBySource") { renderEnergyLegend(host); wireEnergyHover(host); }
     },
     boxFor

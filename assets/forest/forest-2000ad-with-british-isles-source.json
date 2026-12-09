@@ -1,0 +1,24 @@
+{
+  "base_source": "HYDE 3.2 anthromes / forest-2000ad.png",
+  "supplement": "Separately modelled British Isles forest scenario, year 2000; not a new observation or verified HYDE reconstruction",
+  "region": {
+    "name": "British Isles",
+    "west": -6.5,
+    "east": 1.0,
+    "south": 49.5,
+    "north": 58.5
+  },
+  "land_mask": "world-base + elevation, currentSeaLevel=0",
+  "rule": "Add alpha=160 only on land inside verified separately unmodelled British Isles component; preserve existing forest; exclude water; no other periods/regions",
+  "original_forest_pixels_in_region": 1,
+  "supplemental_pixels_added_in_region": 129,
+  "final_forest_pixels_in_region": 130,
+  "region_size": 270,
+  "land_size_in_region": 130,
+  "alpha_added": 160,
+  "final_forest_pixels_in_verified_component": 120,
+  "final_land_pixels_in_verified_component": 123,
+  "original_forest_pixels_in_verified_component": 0,
+  "supplemental_pixels_added_in_verified_component": 120,
+  "note_on_region_vs_component": "`*_in_region` counts inside bounding box; `*_in_verified_component` counts inside actual separately unmodelled British Isles land component."
+}

@@ -59,7 +59,7 @@
       "card.mercuryPollution.code": "POLLUTION · 08",
       "card.microplasticPollution.title": "Microplastic pollution (sediment record)",
       "card.microplasticPollution.code": "POLLUTION · 10",
-      "card.microplasticRemoteSites.title": "Microplastics in remote locations",
+      "card.microplasticRemoteSites.title": "Microplastics in remote locations (2017–2025)",
       "card.microplasticRemoteSites.code": "POLLUTION · 09",
       "microplasticRemoteSites.aria": "Remote locations where microplastics were detected",
       "microplasticRemoteSites.site.remoteIslands": "Uninhabited oceanic islands (Henderson etc.)",
@@ -219,7 +219,7 @@
       "card.mercuryPollution.code": "POLLUTION · 08",
       "card.microplasticPollution.title": "Микропластик (донные отложения)",
       "card.microplasticPollution.code": "POLLUTION · 10",
-      "card.microplasticRemoteSites.title": "Микропластик в удалённых местах",
+      "card.microplasticRemoteSites.title": "Микропластик в удалённых местах (2017–2025)",
       "card.microplasticRemoteSites.code": "POLLUTION · 09",
       "microplasticRemoteSites.aria": "Удалённые места, где обнаружен микропластик",
       "microplasticRemoteSites.site.remoteIslands": "Необитаемые океанические острова (Хендерсон и др.)",
@@ -332,6 +332,7 @@
     document.documentElement.lang = next;
     document.title = t("page.title");
     document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
     document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
     document.querySelectorAll("[data-i18n-title]").forEach(el => { el.setAttribute("title", t(el.getAttribute("data-i18n-title"))); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder"))); });
