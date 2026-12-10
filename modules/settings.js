@@ -47,7 +47,7 @@
     citySize: 45,            // %
     landHue: -9,             // degrees
     autoRotateSpeed: 0.3,    // 0..2; 1 = very slow, 2 = slow; 0 = off
-    captionOffsetGlobe: 12,  // px; caption height in globe mode
+    captionOffsetGlobe: 24,  // px; caption height in globe mode
     captionOffsetMix: -46,   // px; caption height in mix mode
     listCeiling: 0,          // px; raise the list "ceiling" in globe mode (0 = default ~equator)
     listPushUp: false,       // newly added list items push earlier ones up

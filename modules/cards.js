@@ -1212,7 +1212,13 @@
         } else if (dr !== 0 && Math.abs(dr) > 1) {
           // rows far apart: route around outer contour, exiting vertically to avoid crossing same-row cards
           const useLeft = (pa[1] + pb[1]) / 2 <= (Math.max(...allKeys.map(k=>pos[k][1])) / 2);
-          const x = useLeft ? minX : maxX;
+          // Per-edge incoming-side overrides; all other connections keep the automatic route.
+          const forceLeftIncoming = keyA === "co2" && keyB === "oceanPh";
+          const forceRightIncoming = keyA === "land" && keyB === "nightSky";
+          let x;
+          if (forceLeftIncoming) x = minX;
+          else if (forceRightIncoming) x = maxX;
+          else x = useLeft ? minX : maxX;
           const ax = useLeft ? ra.left : ra.right;
           const bx = useLeft ? rb.left : rb.right;
           const topRow = rowNums[0], bottomRow = rowNums[rowNums.length - 1];
@@ -1224,7 +1230,15 @@
           const bGap = bExitTop ? gapBetween(pb[0]-1, pb[0]) : gapBetween(pb[0], pb[0]+1);
           const ay = aGap ? aGap.y : (aExitTop ? minY : maxY);
           const by = bGap ? bGap.y : (bExitTop ? minY : maxY);
-          pts.push({x:acx, y:ayEdge}); pts.push({x:acx, y:ay}); pts.push({x:x, y:ay}); pts.push({x:x, y:by}); pts.push({x:bcx, y:by}); pts.push({x:bcx, y:byEdge});
+          if (forceLeftIncoming) {
+            // CO₂ → ocean acidification: enter oceanPh from its left side.
+            pts.push({x:acx, y:ayEdge}); pts.push({x:acx, y:ay}); pts.push({x:x, y:ay}); pts.push({x:x, y:bcy}); pts.push({x:rb.left, y:bcy});
+          } else if (forceRightIncoming) {
+            // Land use → night sky: enter nightSky from its right side.
+            pts.push({x:acx, y:ayEdge}); pts.push({x:acx, y:ay}); pts.push({x:x, y:ay}); pts.push({x:x, y:bcy}); pts.push({x:rb.right, y:bcy});
+          } else {
+            pts.push({x:acx, y:ayEdge}); pts.push({x:acx, y:ay}); pts.push({x:x, y:ay}); pts.push({x:x, y:by}); pts.push({x:bcx, y:by}); pts.push({x:bcx, y:byEdge});
+          }
         } else if (dc === 0) {
           // same column, far apart: route along outer edge via gaps to avoid crossing rows
           const useLeft = pa[1] === 0;

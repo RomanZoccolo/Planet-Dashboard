@@ -10,7 +10,7 @@
   "globeZoom": 140,
   "mixGlobeZoom": 165,
   "autoRotateSpeed": 0.3,
-  "captionOffsetGlobe": 64,
+  "captionOffsetGlobe": 24,
   "captionOffsetMix": -46,
   "extinctionHoldSeconds": 4,
   "meteorSpeed": 35,

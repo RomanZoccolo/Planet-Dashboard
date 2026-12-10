@@ -12,7 +12,7 @@
   let globeModeZoom = 1;   // globe mode
   let mixZoom = 1;         // mix mode
   // caption offset (4)
-  let captionOffsetGlobe = 0, captionOffsetMix = 0;
+  let captionOffsetGlobe = 24, captionOffsetMix = 0;
   // per-mode extinction / civilization visibility (1.2)
   let extGlobe = true, extMix = true, civGlobe = true, civMix = true;
 
@@ -479,26 +479,19 @@
     welcomeOverlay.classList.remove("loading-only");
     try { localStorage.setItem(WELCOME_KEY, "1"); } catch (_) {}
   }
-  if (welcomeOverlay) {
-    // Shown early by inline script in index.html. Keep full card only on first launch.
-    welcomeOverlay.hidden = false;
-    if (isWelcomeSeen()) welcomeOverlay.classList.add("loading-only");
-  }
   if (welcomeClose) welcomeClose.addEventListener("click", closeWelcome);
   if (welcomeOverlay) welcomeOverlay.addEventListener("click", (e) => { if (e.target === welcomeOverlay) closeWelcome(); });
 
+  let loadingHidden = false;
   function hideLoadingStatus() {
+    if (loadingHidden) return;
+    loadingHidden = true;
     const status = document.getElementById("appLoadingStatus");
     if (status) status.hidden = true;
-    if (welcomeOverlay && welcomeOverlay.classList.contains("loading-only")) {
-      welcomeOverlay.hidden = true;
-      welcomeOverlay.classList.remove("loading-only");
-    }
+    // Loading is informational only. Never open, close, or re-show the welcome card here.
   }
-  window.addEventListener("load", () => {
-    // Give final paint/layout a tick so the indicator covers initial render work.
-    requestAnimationFrame(() => requestAnimationFrame(hideLoadingStatus));
-  }, { once: true });
+  // App scripts finished executing (this file is last in index.html): hide loading line now.
+  hideLoadingStatus();
 
   // ---- keyboard controls ----
   function isTypingTarget(el) {

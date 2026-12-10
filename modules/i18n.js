@@ -4,9 +4,10 @@
     en: {
       "page.title": "Planet · cards experiment",
       "eyebrow": "HISTORICAL DATA · PROTOTYPE",
-      "h1": "Planet · mini dashboard",
+      "h1": "Planet · dashboard",
       "time.label": "TIME SLICE",
       "settings.aria": "Settings",
+      "welcome.title": "Planet dashboard",
       "about.button": "About",
       "about.title": "About",
       "about.project.heading": "About the project",
@@ -175,9 +176,10 @@
     ru: {
       "page.title": "Планета · эксперимент с карточками",
       "eyebrow": "ИСТОРИЧЕСКИЕ ДАННЫЕ · ПРОТОТИП",
-      "h1": "Планета · мини-дашборд",
+      "h1": "Планета · дашборд",
       "time.label": "ВРЕМЕННОЙ СРЕЗ",
       "settings.aria": "Настройки",
+      "welcome.title": "Приборная панель планеты",
       "about.button": "О проекте",
       "about.title": "О проекте",
       "about.project.heading": "О проекте",
