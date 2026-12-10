@@ -505,7 +505,7 @@
       const alarmLvl = cardAlarmLevel(key, year); // 0 | 1 | 2 | 3
       setCardAlarm(card, showAlarm ? alarmLvl : 0);
       const warnEl = ensureWarningEl(card);
-      const wtype = (showWarn && showAlarm && alarmLvl > 0) ? cardWarningType(key, year) : null;
+      const wtype = (showWarn && alarmLvl > 0) ? cardWarningType(key, year) : null;
       const warnDur = alarmLvl >= 3 ? 6000 : alarmLvl >= 2 ? 4000 : 2000;
       setWarningEl(warnEl, wtype, warnDur);
     });

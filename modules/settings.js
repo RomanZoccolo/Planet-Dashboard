@@ -22,7 +22,7 @@
     hoverShowConnections: true,
     hoverDimOpacity: 7,
     hoverHighlight: 68,
-    showCardAlarm: true,
+    showCardAlarm: false,
     showCardWarning: true,
     connColor: "gold",
     lang: "en",
